@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3F3F1">
+<title>Foundry — Design Systems Lead Track</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F3F1; --surface:#FFFFFF; --ink:#111111; --ink-2:#55554F; --ink-3:#6B6B65;
+  --line:#E2E2DD; --dot:#DCDCD6; --accent:#F2612E; --accent-ink:#B23A0E; --accent-soft:#FDEBE3;
+  --ok:#1F7A4D; --ok-soft:#E3F3EA; --bad:#B42318; --bad-soft:#FCE8E6;
+  --r:16px; --display:"Inter Tight",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+.app{max-width:640px;margin:0 auto;padding:24px 24px 128px}
+.mono{font:500 13px/1.6 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.02em;line-height:1.1}
+h1{font-size:40px;font-weight:600}
+h2{font-size:24px;font-weight:600;margin:40px 0 16px}
+h3{font-size:18px;font-weight:600}
+.lead{font:500 22px/1.35 var(--display);letter-spacing:-.01em}
+.muted{color:var(--ink-2)}
+.hr{height:1px;background:var(--line);margin:32px 0}
+.card{background:var(--surface);border-radius:var(--r);padding:24px;border:1px solid var(--line)}
+.stack>*+*{margin-top:16px}
+.pill{display:inline-block;font:500 13px/1 var(--mono);padding:8px 8px;border-radius:8px;background:var(--accent-soft);color:var(--accent-ink);text-transform:uppercase;letter-spacing:.04em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border-radius:999px;background:var(--ink);color:#fff;font-weight:600;font-size:16px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.block{width:100%}
+.btn:disabled{opacity:.4;cursor:default}
+.bar{height:8px;background:var(--dot);border-radius:8px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:8px;transition:width .6s ease}
+/* header */
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:48px}
+.brand{font:600 18px var(--display);letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.brand b{display:inline-flex;gap:4px}.brand b i{width:8px;height:8px;border-radius:50%;background:var(--ink)}.brand b i:last-child{background:var(--accent)}
+/* hero level */
+.level{display:flex;align-items:flex-end;gap:24px;margin-bottom:24px}
+.level .n{font:600 112px/0.8 var(--display);letter-spacing:-.06em;color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:32px}
+.stats>div{padding:0 16px;border-left:1px solid var(--line)}
+.stats>div:first-child{padding-left:0;border-left:0}
+.stats .v{font:600 48px/1 var(--display);letter-spacing:-.05em}
+.stats .l{margin-top:24px}
+/* week */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;text-align:center}
+.week .c{aspect-ratio:1;border-radius:50%;background:var(--dot);width:100%;max-width:48px;margin:8px auto 0}
+.week .c.on{background:var(--ink)}.week .c.today{box-shadow:inset 0 0 0 3px var(--accent)}.week .c.on.today{background:var(--accent);box-shadow:none}
+/* continue card */
+.blob{position:relative;overflow:hidden;border-radius:var(--r);background:var(--surface);border:1px solid var(--line)}
+.blob .g{height:144px;background:radial-gradient(60% 90% at 20% 20%,#F2612E 0%,rgba(242,97,46,.55) 35%,transparent 70%),radial-gradient(50% 70% at 70% 60%,#F7A98B 0%,transparent 70%),#FAF7F5;filter:blur(8px);transform:scale(1.1)}
+.blob .b{padding:24px}
+/* dots grid */
+.dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(16px,1fr));gap:8px}
+.dots i{aspect-ratio:1;border-radius:50%;background:var(--dot)}
+.dots i.on{background:var(--ink)}.dots i.part{background:var(--accent)}
+/* path */
+.mod{padding:32px 0;border-top:1px solid var(--line)}
+.lesson{display:flex;align-items:center;gap:16px;padding:16px 0;width:100%;text-align:left;border-bottom:1px solid var(--line)}
+.lesson:last-of-type{border-bottom:0}
+.st{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--dot);display:grid;place-items:center}
+.st.done{background:var(--ink);border-color:var(--ink)}.st.done::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+.st.next{border-color:var(--accent)}
+.lesson .t{flex:1;font-weight:500}
+.chal{display:flex;gap:16px;align-items:flex-start;margin-top:16px;padding:16px;border-radius:12px;background:var(--surface);border:1px dashed var(--line);width:100%;text-align:left}
+.chk{flex:none;width:24px;height:24px;border-radius:8px;border:2px solid var(--ink-3);display:grid;place-items:center;margin-top:2px}
+.chk.on{background:var(--accent);border-color:var(--accent)}.chk.on::after{content:"✓";color:#fff;font-size:14px;font-weight:700}
+/* lesson view */
+.back{width:48px;height:48px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-size:20px}
+.prose p{margin-top:16px;color:var(--ink)}
+.prose h3{margin-top:32px}
+pre{font:400 13px/1.7 var(--mono);background:#141414;color:#EDEDEA;padding:24px;border-radius:12px;overflow-x:auto;margin-top:16px;white-space:pre}
+.take li{list-style:none;padding:8px 0 8px 24px;position:relative}
+.take li::before{content:"";position:absolute;left:0;top:18px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.opt{display:block;width:100%;text-align:left;padding:16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);margin-top:8px;font-size:16px;line-height:1.4}
+.opt:hover:not(:disabled){border-color:var(--ink-3)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok);color:#0E4A2D}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad);color:#7A1A12}
+.why{margin-top:16px;padding:16px;border-radius:12px;background:var(--bg);font-size:15px}
+.refs a{display:flex;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.refs a span:first-child{font-weight:500}
+.refs a:hover span:first-child{text-decoration:underline}
+/* goals */
+.goal{padding:24px 0;border-bottom:1px solid var(--line)}
+.step{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:20px}
+input,select{font:inherit;width:100%;height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+label{display:block;font-size:14px;font-weight:500;padding-left:8px;margin:16px 0 8px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:15px}
+.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* badges */
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.badge{text-align:center;padding:16px 8px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line)}
+.badge .ic{width:48px;height:48px;border-radius:50%;margin:0 auto 8px;background:var(--dot);display:grid;place-items:center;font:600 18px var(--display);color:#fff}
+.badge.got .ic{background:var(--ink)}.badge.got:nth-child(3n+1) .ic{background:var(--accent)}
+.badge p{font-size:14px;font-weight:500;line-height:1.3}
+.badge small{display:block;font-size:13px;color:var(--ink-3);margin-top:4px;line-height:1.3}
+.log li{list-style:none;display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+/* nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs div{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0 16px;text-decoration:none;font-size:13px;font-weight:600;color:var(--ink-3)}
+nav.tabs a.on{color:var(--ink)}
+nav.tabs svg{width:24px;height:24px}
+/* toast */
+.toast{position:fixed;left:50%;top:24px;transform:translate(-50%,-160%);background:var(--ink);color:#fff;padding:12px 24px;border-radius:999px;font-weight:600;transition:transform .4s cubic-bezier(.2,.9,.3,1.2);z-index:20;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
+.toast.show{transform:translate(-50%,0)}
+.toast b{color:var(--accent)}
+.modal{position:fixed;inset:0;background:rgba(17,17,17,.4);display:grid;place-items:center;padding:24px;z-index:30}
+.modal .card{max-width:400px;text-align:center;padding:40px 24px}
+.burst{display:flex;justify-content:center;gap:8px;margin-bottom:24px}
+.burst i{width:16px;height:16px;border-radius:50%;background:var(--ink);animation:pop .6s ease both}
+.burst i:nth-child(2){animation-delay:.1s;background:var(--accent)}.burst i:nth-child(3){animation-delay:.2s}
+@keyframes pop{from{transform:scale(0)}60%{transform:scale(1.4)}to{transform:scale(1)}}
+.fade{animation:fade .35s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (min-width:720px){.app{padding:48px 40px 160px}h1{font-size:56px}.level .n{font-size:144px}}
+</style>
+</head>
+<body>
+<main class="app" id="view" tabindex="-1"></main>
+<nav class="tabs" aria-label="Main"><div id="tabs"></div></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================  CURRICULUM  ========================= */
+const COURSE = [
+{ id:"f", title:"Foundations", blurb:"What a design system is, what it contains, and when a company should invest.",
+  challenge:"Pick one product you know well. Write a one-page description of its current UI 'system' (what's shared, what isn't) and one sentence on its maturity stage.",
+  lessons:[
+  { id:"f1", title:"What a design system really is", mins:7,
+    intro:"A design system is a product that serves other products. It bundles shared decisions, shared parts, and the people and process that keep them alive.",
+    sections:[
+      ["Library vs. system","A Figma library or a React package is an artifact. A system also includes documentation, a contribution model, governance, and a team that maintains it. Without the people and process, a library decays into one more source of inconsistency."],
+      ["Who it serves","Its customers are product teams: designers, engineers, PMs, content designers and QA. Like any product, it needs research, a roadmap, releases, support and success metrics."],
+      ["Why companies invest","Four outcomes: consistency (users learn once), speed (teams stop rebuilding buttons), quality (accessibility and performance fixed once, shipped everywhere) and lower cost of change (a rebrand becomes a token update, not a rewrite)."]
+    ],
+    example:{title:"One decision, many surfaces",code:`Decision : primary actions use color.action.primary
+Figma    : Button / Primary  -> fill = color.action.primary
+Web      : --color-action-primary: #1F5EFF;
+iOS      : Color.actionPrimary
+Android  : R.color.action_primary
+
+Change the decision once -> every platform updates on the next release.`},
+    takeaways:["A library is an artifact; a system is artifacts + people + process.","Treat the system as a product with customers (product teams).","Pitch outcomes: consistency, speed, quality, cost of change."],
+    apply:"Write a two-sentence definition of a design system that a CFO would understand.",
+    quiz:[
+      {q:"Which best describes a design system as opposed to a UI library?",o:["A larger set of Figma components","Shared components plus documentation, governance and a team that maintains them","A coded component package","A brand style guide PDF"],a:1,why:"The 'system' part is the people and process: docs, contribution, governance and maintenance."},
+      {q:"Who are the primary customers of a design system?",o:["End users of the app","The marketing team","Product teams that build with it","The executive team"],a:2,why:"End users benefit indirectly; the system's direct customers are the designers and engineers who consume it."},
+      {q:"Which outcome is the strongest argument for a rebrand-heavy company?",o:["Lower cost of change","More Figma pages","Faster design reviews only","Fewer meetings"],a:0,why:"With tokens, a rebrand becomes a change to decisions in one place instead of a rewrite across products."}
+    ],
+    refs:[["Design Systems — Alla Kholmatova (Smashing)","https://www.smashingmagazine.com/design-systems-book/"],["Design Systems Handbook (DesignBetter)","https://www.designbetter.co/design-systems-handbook"],["designsystems.com by Figma","https://www.designsystems.com/"]]
+  },
+  { id:"f2", title:"Anatomy: foundations, components, patterns", mins:8,
+    intro:"Most mature systems share the same layers. Knowing them helps you scope work and explain the system to stakeholders.",
+    sections:[
+      ["The layers","Foundations (color, type, space, elevation, motion, iconography) → Tokens (named decisions) → Components (button, input, dialog) → Patterns (forms, empty states, navigation, error handling) → Documentation and tooling around all of it."],
+      ["Atomic design as a mental model","Brad Frost's atoms, molecules, organisms, templates and pages describe how small parts compose into larger ones. It's a way of thinking, not a required folder structure. Many teams drop the chemistry names and use 'primitives, components, patterns'."],
+      ["Patterns are where value hides","Components answer 'what is it?'; patterns answer 'how do we solve this problem?'. A shared pattern for destructive confirmations prevents dozens of inconsistent dialogs, even when every team uses the same Dialog component."]
+    ],
+    example:{title:"Layers in a real system",code:`Foundations  color, type scale, 8px spacing, radius, motion curves
+Tokens       color.text.primary, space.200, radius.md
+Components   Button, TextField, Checkbox, Dialog, Toast
+Patterns     Sign-in form, Empty state, Destructive confirm
+Docs         usage, do/don't, a11y notes, code + Figma links`},
+    takeaways:["Foundations → tokens → components → patterns → docs.","Atomic design is a mental model, not an org chart.","Patterns encode solutions, not just parts."],
+    apply:"Take any screen of your current product and label every element by layer.",
+    quiz:[
+      {q:"'Destructive action confirmation' is best classified as a…",o:["Token","Foundation","Pattern","Atom"],a:2,why:"It's a reusable solution to a recurring problem, built from several components."},
+      {q:"What's the healthiest way to use atomic design?",o:["Mandatory folder structure for all code","A mental model for composition","A naming scheme for tokens","A replacement for documentation"],a:1,why:"Brad Frost himself frames it as a mental model; teams adapt the vocabulary."},
+      {q:"Which belongs in foundations?",o:["Date picker","Spacing scale","Checkout flow","Toast"],a:1,why:"Spacing scales are core visual decisions that everything else builds on."}
+    ],
+    refs:[["Atomic Design — Brad Frost","https://atomicdesign.bradfrost.com/"],["Material Design 3","https://m3.material.io/"],["IBM Carbon Design System","https://carbondesignsystem.com/"]]
+  },
+  { id:"f3", title:"Maturity: when and how much to invest", mins:7,
+    intro:"Not every company needs a 12-person system team. A lead's job is to match investment to the organization's stage.",
+    sections:[
+      ["Typical stages","1) Ad-hoc styles. 2) A shared library, maintained by volunteers. 3) A managed system with dedicated people. 4) A product with a roadmap, metrics and support. Moving up costs more but returns more."],
+      ["Signals it's time","Many versions of the same component; inconsistent UI reported by users; slow design-to-dev handoff; multiple platforms or brands; accessibility defects found over and over."],
+      ["Start small, ship value","Begin with the highest-frequency, highest-divergence pieces (often buttons, inputs, typography, color). Prove value in one product before pushing org-wide adoption."]
+    ],
+    example:{title:"A quick maturity rubric",code:`             Ad-hoc   Library   Managed   Product
+Tokens         -        some      yes       multi-brand
+Code parity    -        partial   yes       automated
+Docs           -        Figma     site      site + guides
+Team           -        volunteers 2-4      dedicated + PM
+Metrics        -        -         adoption  adoption + impact`},
+    takeaways:["Match investment to stage.","Look for duplication, inconsistency and slow handoff as signals.","Prove value small before scaling."],
+    apply:"Score your current (or last) company on the rubric and write the next stage's top 3 moves.",
+    quiz:[
+      {q:"Which is the strongest signal that a dedicated DS team is justified?",o:["The brand has a new logo","Five teams maintain their own button and modal variants","Designers want a new Figma plugin","Engineers use TypeScript"],a:1,why:"Duplication across teams is a direct cost the system can remove."},
+      {q:"Where should a new system usually start?",o:["Every component at once","Rare, complex components","High-frequency, high-divergence pieces like buttons, inputs, type, color","Marketing pages"],a:2,why:"Those deliver the most visible consistency and reuse quickly."},
+      {q:"What distinguishes the 'product' stage?",o:["A Figma file exists","It has a roadmap, metrics and support like any product","It uses React","It has a logo"],a:1,why:"At the product stage, the system is run with product practices."}
+    ],
+    refs:[["Sparkbox Design Systems Survey","https://designsystemssurvey.seesparkbox.com/"],["EightShapes (Nathan Curtis) on Medium","https://medium.com/eightshapes-llc"],["Design That Scales — Dan Mall (Rosenfeld)","https://rosenfeldmedia.com/books/design-that-scales/"]]
+  }]},
+
+{ id:"t", title:"Design tokens", blurb:"Turn design decisions into named, platform-agnostic data.",
+  challenge:"Write a token spec for color: 10 primitives, 12 semantic tokens (text, surface, border, action) with light and dark values, in DTCG JSON.",
+  lessons:[
+  { id:"t1", title:"Token tiers: primitive, semantic, component", mins:8,
+    intro:"Tokens are named design decisions stored as data. Tiers let you change meaning without changing values, and values without changing meaning.",
+    sections:[
+      ["Primitives (options)","The raw palette: color.blue.600, space.200, font.size.400. They answer 'what's available?' Product teams rarely use them directly."],
+      ["Semantic (decisions)","Purpose-based aliases: color.text.primary, color.action.primary, color.border.danger. They answer 'what is this for?' and they're what themes swap."],
+      ["Component (scoped)","Optional third tier: button.primary.bg. Useful for complex systems or white-labeling; costly if overused. Add only when a component truly needs to diverge."]
+    ],
+    example:{title:"DTCG-format tokens with aliases",code:`{
+  "color": {
+    "blue":   { "600": { "$type": "color", "$value": "#1F5EFF" } },
+    "action": {
+      "primary": { "$type": "color", "$value": "{color.blue.600}" }
+    }
+  },
+  "button": {
+    "primary": { "bg": { "$type": "color", "$value": "{color.action.primary}" } }
+  }
+}`},
+    takeaways:["Primitives = options; semantic = decisions; component = scoped overrides.","Products should consume semantic tokens.","Every extra tier adds maintenance; justify it."],
+    apply:"Take 5 hex colors from a product and map each to a primitive and a semantic token.",
+    quiz:[
+      {q:"Which token should a product engineer use for body text?",o:["color.gray.900","#111111","color.text.primary","button.text"],a:2,why:"Semantic tokens carry intent and adapt to themes; primitives don't."},
+      {q:"What's the main benefit of the semantic tier?",o:["Smaller CSS","Themes can change values without renaming usages","Fewer designers needed","Faster builds"],a:1,why:"Dark mode or a new brand remaps semantic tokens to different primitives."},
+      {q:"When is a component tier worth it?",o:["Always","Never","When components need controlled divergence, e.g. white-label products","Only for icons"],a:2,why:"It's powerful but expensive; use it where real divergence exists."}
+    ],
+    refs:[["Design Tokens Community Group","https://www.designtokens.org/"],["DTCG Format Module (spec)","https://tr.designtokens.org/format/"],["Material 3 — Design tokens","https://m3.material.io/foundations/design-tokens/overview"]]
+  },
+  { id:"t2", title:"Naming tokens", mins:7,
+    intro:"Names are the API of your tokens. Good names describe intent, scale predictably, and read the same in Figma and code.",
+    sections:[
+      ["A naming taxonomy","Nathan Curtis's model: namespace (ds) → object (button) → base (category: color, concept: action, property: background) → modifiers (variant: primary, state: hover, scale: 200, mode: dark). Use only the levels you need."],
+      ["Name by intent, not value","color.text.danger survives a palette change; color.red-text doesn't. Avoid names that describe what something looks like today."],
+      ["Scales that leave room","Use numeric scales (100–900, or 050/100/200) so you can insert values later without renaming everything."]
+    ],
+    example:{title:"Good vs. fragile names",code:`Fragile                Intent-based
+blue-button-bg         color.action.primary.background
+light-gray-line        color.border.subtle
+big-padding            space.400
+red-text               color.text.danger
+hover-blue             color.action.primary.background.hover`},
+    takeaways:["Names are an API: changing them is a breaking change.","Intent over appearance.","Scales should leave gaps."],
+    apply:"Rename 10 tokens from any open-source system using the taxonomy levels.",
+    quiz:[
+      {q:"Which name will age best?",o:["color.red-500-text","color.text.danger","errorRed","text-red"],a:1,why:"It describes purpose, so the value can change freely."},
+      {q:"Renaming a widely used token is…",o:["A patch change","A breaking change requiring a migration","Invisible to consumers","Only a Figma change"],a:1,why:"Consumers reference names; renames break them unless aliased and deprecated."},
+      {q:"Why use numeric scales like 100–900?",o:["They look technical","They leave room to insert new steps","They're required by CSS","They sort alphabetically"],a:1,why:"Gaps let you add space.250 later without renaming."}
+    ],
+    refs:[["EightShapes — Naming Tokens (Nathan Curtis)","https://medium.com/eightshapes-llc"],["Carbon — Color tokens","https://carbondesignsystem.com/elements/color/tokens/"],["Shopify Polaris","https://polaris.shopify.com/"]]
+  },
+  { id:"t3", title:"Theming and the token pipeline", mins:9,
+    intro:"Tokens only matter if they flow reliably from design to every platform. That flow is the pipeline.",
+    sections:[
+      ["Modes and themes","Light/dark, brand, density and contrast are modes. In Figma, variables have modes; in code, a theme swaps the semantic layer (e.g. a data-theme attribute)."],
+      ["Source of truth","Pick one: JSON in a repo (common for engineering-led teams) or Figma variables synced to the repo. Never let both be edited independently."],
+      ["Build and ship","A transformer like Style Dictionary turns JSON into CSS variables, Swift, Kotlin and JS. CI runs on every merge, versions the package, and publishes it."]
+    ],
+    example:{title:"Generated CSS for two modes",code:`:root {
+  --color-surface-default: #FFFFFF;
+  --color-text-primary:    #111111;
+  --color-action-primary:  #1F5EFF;
+}
+[data-theme="dark"] {
+  --color-surface-default: #111111;
+  --color-text-primary:    #F3F3F1;
+  --color-action-primary:  #7FA2FF;
+}`},
+    takeaways:["Themes swap semantic values, not names.","One source of truth, one direction of sync.","Automate transform → version → publish."],
+    apply:"Sketch your ideal pipeline: where tokens are edited, who reviews, how they reach iOS, Android and web.",
+    quiz:[
+      {q:"What does a dark theme usually change?",o:["Token names","Semantic token values","Component APIs","Primitive names"],a:1,why:"Usages stay the same; the semantic layer points to different primitives."},
+      {q:"What is Style Dictionary used for?",o:["Writing docs","Transforming token data into platform formats","Visual regression testing","Figma prototyping"],a:1,why:"It's a build system that outputs CSS, iOS, Android and more from one source."},
+      {q:"Biggest pipeline risk?",o:["Too many platforms","Two places editing tokens independently","Using JSON","Using CI"],a:1,why:"Two sources of truth drift apart and nobody trusts either."}
+    ],
+    refs:[["Style Dictionary","https://styledictionary.com/"],["Figma — Guide to variables","https://help.figma.com/hc/en-us/articles/15339657135383-Guide-to-variables-in-Figma"],["Tokens Studio","https://tokens.studio/"]]
+  }]},
+
+{ id:"c", title:"Components", blurb:"Decide what to build, design good APIs, and bake in accessibility.",
+  challenge:"Run a 30-minute interface inventory on a product: screenshot every button, input and modal, group them, and score the top 5 candidates for the system.",
+  lessons:[
+  { id:"c1", title:"Deciding what to build", mins:9,
+    intro:"The hardest component question isn't how to build it. It's whether it belongs in the system at all.",
+    sections:[
+      ["Interface inventory","Screenshot every instance of UI across products and group them. Seeing 14 button styles side by side builds the case and shows real needs."],
+      ["Frequency × divergence","Score candidates by how often they appear and how inconsistent they are today. High on both = build now. Low frequency = leave it in the product ('snowflake')."],
+      ["Rule of three, and build vs. adopt","Promote a pattern once three teams need it. For complex behavior (combobox, date picker, menus) consider headless libraries like React Aria or Radix, and style them with your tokens."]
+    ],
+    example:{title:"A simple scoring table",code:`Candidate      Freq(1-5)  Divergence(1-5)  Teams  A11y risk  Score
+Button             5            4            7       med      High
+Text field         5            3            6       high     High
+Date picker        2            5            2       high     Medium (adopt headless)
+Promo carousel     1            2            1       low      Keep local`},
+    takeaways:["Inventory first: evidence beats opinion.","Prioritize by frequency × divergence (+ a11y risk).","Rule of three; adopt headless for complex behavior."],
+    apply:"Score 6 components from your product with the table above.",
+    quiz:[
+      {q:"A component used by one team on one screen should usually…",o:["Go into the system immediately","Stay local until more teams need it","Be deleted","Become a token"],a:1,why:"Adding snowflakes bloats the system and its maintenance cost."},
+      {q:"What is an interface inventory?",o:["A list of Jira tickets","A collected, grouped set of every UI instance across products","A token export","A sprint plan"],a:1,why:"Brad Frost's technique to reveal duplication and build the case."},
+      {q:"Why adopt a headless library for a combobox?",o:["It's trendy","Keyboard and screen-reader behavior is hard; tested primitives reduce risk","It removes the need for tokens","It's always smaller"],a:1,why:"Accessible complex widgets are expensive to get right from scratch."}
+    ],
+    refs:[["Interface Inventory — Brad Frost","https://bradfrost.com/blog/post/interface-inventory/"],["The Component Gallery","https://component.gallery/"],["React Aria (Adobe)","https://react-spectrum.adobe.com/react-aria/"],["Radix Primitives","https://www.radix-ui.com/primitives"]]
+  },
+  { id:"c2", title:"Designing component APIs", mins:9,
+    intro:"A component's API — props, variants and slots — is a contract with every team that uses it. Design it as carefully as the visuals.",
+    sections:[
+      ["Mirror design and code","Figma properties and code props should share names and values: variant='primary' in both. Mismatched vocabularies create endless handoff questions."],
+      ["Avoid boolean explosion","isPrimary, isSecondary, isDanger, isSmall… create impossible combinations. Use enums: variant: primary | secondary | danger; size: sm | md | lg."],
+      ["Composition over configuration","Instead of 30 props on Card, offer slots (Card.Header, Card.Body, Card.Actions). Teams compose what they need; the system stays small."]
+    ],
+    example:{title:"Fragile vs. healthy API",code:`// Fragile
+<Button isPrimary isLarge hasIconLeft iconName="plus" isFullWidth />
+
+// Healthy
+<Button variant="primary" size="lg" fullWidth>
+  <Icon name="plus" /> Add item
+</Button>`},
+    takeaways:["Same names in Figma and code.","Enums over stacks of booleans.","Prefer composition (slots) to configuration."],
+    apply:"Write the props table for a Tag component, then the matching Figma properties.",
+    quiz:[
+      {q:"What's wrong with isPrimary + isDanger booleans?",o:["Nothing","They allow invalid combinations","They're slower","They can't be typed"],a:1,why:"A single enum makes invalid states impossible."},
+      {q:"Why share prop names between Figma and code?",o:["Brand consistency","It removes translation during handoff and enables tools like Code Connect","It's required by React","It reduces bundle size"],a:1,why:"One vocabulary means designers and engineers talk about the same thing."},
+      {q:"A Card with 30 props is better replaced by…",o:["More props","Composable slots","A token","A pattern doc only"],a:1,why:"Slots let teams compose layouts without the system predicting every case."}
+    ],
+    refs:[["Open UI","https://open-ui.org/"],["Storybook — Docs","https://storybook.js.org/docs"],["Atlassian Design System","https://atlassian.design/"]]
+  },
+  { id:"c3", title:"Accessibility as a default", mins:8,
+    intro:"The system is the highest-leverage place to fix accessibility: solve it once in a component and every product inherits it.",
+    sections:[
+      ["Build it in","Semantic HTML, visible focus, keyboard support and correct ARIA live in the component, not in each product. Follow the WAI-ARIA Authoring Practices for widgets."],
+      ["Accessible tokens","Pair text and surface tokens that already meet WCAG AA (4.5:1 for body text). Minimum target size in WCAG 2.2 is 24×24 CSS px."],
+      ["Document responsibilities","Each component page should say what the system handles and what the product team still owns (e.g. writing a meaningful label)."]
+    ],
+    example:{title:"A11y section of a component doc",code:`Dialog — Accessibility
+System handles: focus trap, Esc to close, return focus, role="dialog", aria-modal
+You handle:     a clear title (aria-labelledby), meaningful button labels
+Keyboard:       Tab / Shift+Tab cycle inside; Esc closes
+Contrast:       uses color.text.primary on color.surface.raised (AA)`},
+    takeaways:["Fix a11y once, in the component.","Ship contrast-safe token pairs.","Document who owns what."],
+    apply:"Audit one component against the APG pattern and list 3 gaps.",
+    quiz:[
+      {q:"Minimum target size in WCAG 2.2 (AA)?",o:["16×16 px","24×24 px","44×44 px","48×48 px"],a:1,why:"Success criterion 2.5.8 sets 24×24 CSS px (44 is the AAA guideline)."},
+      {q:"Body text contrast for WCAG AA?",o:["3:1","4.5:1","7:1","2:1"],a:1,why:"4.5:1 for normal text; 3:1 for large text."},
+      {q:"Who should write the dialog's title text?",o:["The system","The product team","Nobody","The browser"],a:1,why:"The system provides the structure; content is the product's responsibility."}
+    ],
+    refs:[["WCAG 2.2 (W3C)","https://www.w3.org/TR/WCAG22/"],["WAI-ARIA Authoring Practices Guide","https://www.w3.org/WAI/ARIA/apg/"],["GOV.UK Design System","https://design-system.service.gov.uk/"]]
+  }]},
+
+{ id:"i", title:"Implementing & shipping", blurb:"Keep design and code in sync, version safely, and write docs people use.",
+  challenge:"Write a 'definition of done' checklist for a new component and a release note for a breaking change, including the migration steps.",
+  lessons:[
+  { id:"i1", title:"Design–code parity", mins:8,
+    intro:"If Figma and code disagree, teams stop trusting both. Parity is a process, not a one-time sync.",
+    sections:[
+      ["A shared definition of done","A component ships when: Figma component + properties, coded component + tests, Storybook stories, docs, a11y review and visual regression baselines all exist."],
+      ["Workbench and links","Storybook is the coded source of truth for states. Figma Code Connect shows real code snippets in Dev Mode, so engineers copy the system, not a guess."],
+      ["Catch drift automatically","Visual regression tools (e.g. Chromatic) flag unintended changes on every pull request."]
+    ],
+    example:{title:"Definition of done",code:`[ ] Figma: variants + properties match code props
+[ ] Code: component, types, unit tests
+[ ] Storybook: every variant and state
+[ ] A11y: keyboard, screen reader, contrast reviewed
+[ ] Docs: usage, do/don't, props, a11y notes
+[ ] Visual regression baseline approved
+[ ] Changelog entry`},
+    takeaways:["One definition of done for design and code.","Storybook + Code Connect bridge the gap.","Automate drift detection."],
+    apply:"Adapt the checklist for your team and pick which items are blockers vs. nice-to-have.",
+    quiz:[
+      {q:"What does Figma Code Connect do?",o:["Generates tokens","Shows real component code in Dev Mode","Runs tests","Hosts docs"],a:1,why:"It maps Figma components to code snippets from your repo."},
+      {q:"Purpose of visual regression testing?",o:["Measure adoption","Catch unintended visual changes per PR","Write docs","Theme tokens"],a:1,why:"It compares screenshots against approved baselines."},
+      {q:"Why a shared definition of done?",o:["To slow teams","So design and code ship together and stay in parity","For legal","To reduce stories"],a:1,why:"It prevents half-shipped components that exist in only one place."}
+    ],
+    refs:[["Storybook","https://storybook.js.org/docs"],["Figma Code Connect (GitHub)","https://github.com/figma/code-connect"],["Chromatic","https://www.chromatic.com/"]]
+  },
+  { id:"i2", title:"Versioning, releases and deprecation", mins:8,
+    intro:"Your consumers ship on their own schedules. Predictable versioning is how you earn the right to change things.",
+    sections:[
+      ["Semantic versioning","MAJOR for breaking changes, MINOR for new backwards-compatible features, PATCH for fixes. A token rename is MAJOR; a new variant is MINOR."],
+      ["Deprecate before you delete","Mark it deprecated, warn in console and docs, provide a replacement and a codemod if possible, then remove it in the next major after a set window."],
+      ["Changelogs and cadence","A regular release cadence (e.g. every two weeks) plus human-readable changelogs reduces surprise. Tools like Changesets automate it."]
+    ],
+    example:{title:"A release note",code:`## 4.0.0 — Breaking
+- Removed Button prop "isPrimary" (deprecated in 3.6).
+  Migrate: <Button variant="primary">.  Codemod: npx ds-codemod button-variant
+## 3.7.0 — Features
+- Tag: new size "sm".
+## 3.6.2 — Fixes
+- Dialog: focus returns to trigger on close.`},
+    takeaways:["Semver communicates risk.","Deprecate → migrate → remove.","Cadence and changelogs build trust."],
+    apply:"Classify 5 recent changes from any public DS changelog as major, minor or patch.",
+    quiz:[
+      {q:"Adding a new optional prop is…",o:["MAJOR","MINOR","PATCH","Not a release"],a:1,why:"It's a backwards-compatible feature."},
+      {q:"Best path to remove a component?",o:["Delete it in a patch","Deprecate, provide a replacement and migration, then remove in a major","Hide it in docs","Rename it"],a:1,why:"Consumers need warning and a path forward."},
+      {q:"A token renamed from color.red to color.text.danger is…",o:["PATCH","MINOR","MAJOR unless the old name stays as a deprecated alias","Not versioned"],a:2,why:"Removing a name breaks consumers; aliasing lets you ship it as MINOR first."}
+    ],
+    refs:[["Semantic Versioning","https://semver.org/"],["Keep a Changelog","https://keepachangelog.com/"],["Changesets","https://github.com/changesets/changesets"]]
+  },
+  { id:"i3", title:"Documentation that gets used", mins:7,
+    intro:"Docs are the system's interface. If people can't find the answer in 30 seconds, they'll build their own.",
+    sections:[
+      ["Lead with decisions","Start each page with when to use and when not to use, then show do/don't examples. Props tables come after."],
+      ["Live and linked","Embed live code examples and Figma links. Every page should answer: how do I design it, how do I build it, how do I make it accessible?"],
+      ["Content guidelines too","Voice, tone, button label rules and error message patterns belong in the system. GOV.UK is a great model."]
+    ],
+    example:{title:"Page outline",code:`Button
+  1. When to use / when not to use
+  2. Variants (live examples)
+  3. Do / Don't
+  4. Content guidance (verbs, length)
+  5. Accessibility
+  6. Props (code)  ·  Figma link  ·  Storybook link
+  7. Changelog`},
+    takeaways:["Decisions first, API second.","Live examples and links to Figma and code.","Include content guidance."],
+    apply:"Rewrite one component page from any system using the outline.",
+    quiz:[
+      {q:"What should open a component doc page?",o:["Props table","When to use / when not to use","Changelog","Team bios"],a:1,why:"Most readers need a decision before an API."},
+      {q:"Why include content guidance in a DS?",o:["Filler","Consistent labels and messages are part of UX quality","SEO","Legal"],a:1,why:"Words are UI; inconsistent copy breaks consistency too."},
+      {q:"Which system is known for strong, research-backed guidance?",o:["GOV.UK Design System","None","Only Material","A random blog"],a:0,why:"GOV.UK publishes research and rationale for its patterns."}
+    ],
+    refs:[["GOV.UK Design System","https://design-system.service.gov.uk/"],["Atlassian Design System","https://atlassian.design/"],["zeroheight","https://zeroheight.com/"]]
+  }]},
+
+{ id:"l", title:"Leading the system", blurb:"Team models, governance, roadmaps and managing the engineers who build it.",
+  challenge:"Draft a two-quarter Now / Next / Later roadmap for a design system, with one OKR per quarter and a contribution process diagram.",
+  lessons:[
+  { id:"l1", title:"Team models", mins:7,
+    intro:"How the system team is organized decides how fast it moves and how much the org trusts it.",
+    sections:[
+      ["Three common models","Centralized: a dedicated team builds and owns everything (consistent, can bottleneck). Federated: product teams contribute and a council decides (close to needs, slower decisions). Hybrid: a core team owns foundations and quality; product teams contribute components."],
+      ["Who you need","At minimum: design lead, 2+ front-end engineers, access to accessibility expertise. As you grow: a PM or program manager, content designer, mobile engineers, and a developer-relations style advocate."],
+      ["Your role as lead","Set vision and principles, own the roadmap, protect quality, build relationships with product leads, and grow the team."]
+    ],
+    example:{title:"Hybrid model sketch",code:`Core DS team (6)      owns tokens, primitives, quality bar, tooling, docs
+Product contributors  build domain components, propose via RFC
+DS council (monthly)  leads from 4 product areas; approves big changes
+Champions             one designer + one engineer per product team`},
+    takeaways:["Centralized, federated, hybrid: each has trade-offs.","Hybrid is the common mature choice.","The lead owns vision, roadmap and relationships."],
+    apply:"Choose a model for a 200-person product org and justify it in 5 bullets.",
+    quiz:[
+      {q:"Main risk of a purely centralized team?",o:["No quality bar","Becoming a bottleneck","No ownership","Too many contributors"],a:1,why:"Every request waits on one team."},
+      {q:"In a hybrid model the core team usually owns…",o:["All product features","Foundations, quality and tooling","Marketing","Nothing"],a:1,why:"Product teams contribute; the core sets the bar and owns the base."},
+      {q:"What are 'champions'?",o:["Award winners","People inside product teams who advocate for and feed back to the system","External consultants","QA testers"],a:1,why:"They extend the team's reach and surface needs early."}
+    ],
+    refs:[["EightShapes — Team models (Nathan Curtis)","https://medium.com/eightshapes-llc"],["Design Systems Handbook","https://www.designbetter.co/design-systems-handbook"],["Atomic Design, ch. 5 — Maintaining","https://atomicdesign.bradfrost.com/chapter-5/"]]
+  },
+  { id:"l2", title:"Governance and contribution", mins:8,
+    intro:"Governance answers: how does something get into, change in, or leave the system? Make it lightweight and visible.",
+    sections:[
+      ["Intake and triage","One front door (a form or issue template). Weekly triage labels each request: bug, enhancement, new component, or 'keep local'."],
+      ["Levels of contribution","Small fixes: open a PR. Enhancements: discuss first. New components: write an RFC (problem, evidence, proposed API, a11y, alternatives) reviewed by the core team."],
+      ["Decisions in the open","Keep a public decision log. When you say no, explain why and offer a path (e.g. build it locally, revisit when 3 teams need it)."]
+    ],
+    example:{title:"Contribution flow",code:`Request ─▶ Triage (weekly)
+            ├─ Bug          → fix in next patch
+            ├─ Enhancement  → discuss → PR → review → release
+            ├─ New comp.    → RFC → core review → build w/ contributor
+            └─ Keep local   → documented reason + revisit trigger`},
+    takeaways:["One front door, regular triage.","Effort of process scales with size of change.","Explain every 'no' with a path forward."],
+    apply:"Write an RFC template with 6 headings.",
+    quiz:[
+      {q:"Best response to a one-off component request?",o:["Ignore it","Say no and explain, with a revisit trigger","Build it right away","Escalate"],a:1,why:"A clear reason and path keeps trust high."},
+      {q:"What belongs in a new-component RFC?",o:["Only a screenshot","Problem, evidence, proposed API, a11y, alternatives","Budget","Team org chart"],a:1,why:"It lets reviewers judge need and design quality."},
+      {q:"Why keep a public decision log?",o:["Compliance only","So teams understand past decisions and don't relitigate them","To track hours","For marketing"],a:1,why:"Transparency builds trust and saves time."}
+    ],
+    refs:[["GOV.UK — Contribution criteria","https://design-system.service.gov.uk/community/contribution-criteria/"],["Atomic Design, ch. 5 — Maintaining","https://atomicdesign.bradfrost.com/chapter-5/"],["EightShapes on Medium","https://medium.com/eightshapes-llc"]]
+  },
+  { id:"l3", title:"Roadmaps and prioritization", mins:9,
+    intro:"A design system roadmap balances building new things, improving adoption, and paying down debt — while staying tied to company goals.",
+    sections:[
+      ["Now / Next / Later","Dates invite broken promises. Now (committed), Next (planned), Later (exploring) communicates confidence honestly."],
+      ["Balance the portfolio","A healthy quarter mixes: foundations/tokens, new components, adoption support (migrations, office hours), quality/debt, and tooling. Something like 40/20/20/20 is a starting point, not a rule."],
+      ["Prioritize with evidence","Score requests by reach (teams affected), impact, confidence and effort (RICE). Tie themes to company OKRs, e.g. 'ship checkout redesign faster'."]
+    ],
+    example:{title:"Now / Next / Later",code:`NOW    Dark mode tokens · Combobox (React Aria) · Migrate Checkout to v4
+NEXT   Data table v1 · Figma Code Connect for top 15 · Docs search
+LATER  Native iOS components · Multi-brand themes · Motion tokens
+
+Q1 OKR: Increase component coverage in Checkout from 45% to 75%`},
+    takeaways:["Now/Next/Later over dated Gantt charts.","Balance new work, adoption, debt and tooling.","Score with RICE; tie to company OKRs."],
+    apply:"Score 5 backlog items with RICE and place them on a Now/Next/Later board.",
+    quiz:[
+      {q:"Why prefer Now/Next/Later over dates?",o:["Looks nicer","Communicates confidence without false precision","Required by Jira","Fewer items"],a:1,why:"Further-out items are less certain; the format says so."},
+      {q:"RICE stands for…",o:["Reach, Impact, Confidence, Effort","Risk, Input, Cost, Ease","Revenue, Impact, Cost, Effort","Reach, Input, Cycle, Estimate"],a:0,why:"A common scoring model from Intercom."},
+      {q:"A roadmap with only new components risks…",o:["Nothing","Low adoption and growing debt","Too much documentation","Fast releases"],a:1,why:"Without adoption and debt work, new parts go unused."}
+    ],
+    refs:[["RICE prioritization (Intercom)","https://www.intercom.com/blog/rice-simple-prioritization-for-product-managers/"],["Sparkbox Design Systems Survey","https://designsystemssurvey.seesparkbox.com/"],["Design That Scales — Dan Mall","https://rosenfeldmedia.com/books/design-that-scales/"]]
+  },
+  { id:"l4", title:"Managing the engineers", mins:8,
+    intro:"As a UX lead you may manage or direct engineers. Your job is clarity, focus and growth — not writing their code.",
+    sections:[
+      ["Rituals that work","Weekly triage, sprint planning against the roadmap, design–engineering pairing on new components, RFC reviews, and public office hours for consumers."],
+      ["Clear quality bar","The definition of done, a11y standards and API guidelines are shared contracts. They let engineers make decisions without waiting for you."],
+      ["People leadership","Regular 1:1s, career conversations, giving credit publicly, and shielding the team from random requests by routing them through intake."]
+    ],
+    example:{title:"A healthy week",code:`Mon   Triage (30m) · Sprint check-in
+Tue   Design–eng pairing: Combobox
+Wed   Office hours (open to all teams)
+Thu   RFC review · 1:1s
+Fri   Release + changelog · Demo to champions`},
+    takeaways:["Rituals create rhythm and transparency.","Written standards scale your judgment.","Protect focus; grow people."],
+    apply:"Draft your first 30-day plan as a new DS lead: listen, map, quick win.",
+    quiz:[
+      {q:"Best way to handle ad-hoc requests to your engineers?",o:["Let them handle all directly","Route them through intake and triage","Ignore them","Escalate each one"],a:1,why:"Protects focus and makes demand visible."},
+      {q:"Why write API and a11y guidelines?",o:["To slow down engineers","So engineers can decide without waiting for you","For legal","For HR"],a:1,why:"Shared standards distribute decision-making."},
+      {q:"A first 30 days as a new lead should prioritize…",o:["Rebuilding everything","Listening, mapping the landscape and a visible quick win","Hiring 10 people","Picking a new framework"],a:1,why:"Trust and context come before big changes."}
+    ],
+    refs:[["The Manager's Path — Camille Fournier (O'Reilly)","https://www.oreilly.com/library/view/the-managers-path/9781491973882/"],["Atlassian Team Playbook","https://www.atlassian.com/team-playbook"],["Design Systems Handbook","https://www.designbetter.co/design-systems-handbook"]]
+  }]},
+
+{ id:"p", title:"Making the case", blurb:"Measure impact and tell the story — for leadership and for your interview.",
+  challenge:"Write a 5-minute case-study story of a design system you've worked on: problem, approach, trade-offs, outcome, what you'd do differently.",
+  lessons:[
+  { id:"p1", title:"Measuring impact", mins:8,
+    intro:"Leadership funds what it can see. Measure adoption, efficiency and quality — and tie them to business outcomes.",
+    sections:[
+      ["Adoption","Component coverage (share of UI using system components), library usage and detached instances in Figma, package versions in use across repos."],
+      ["Efficiency and quality","Time to build common screens, design-to-dev handoff time, number of a11y defects, UI bugs per release."],
+      ["Satisfaction","A quarterly survey of consumers (designers and engineers). Ask what slows them down; it feeds your roadmap."]
+    ],
+    example:{title:"A one-slide scorecard",code:`Adoption     Coverage in Checkout 45% → 72%   Teams on v4: 9/12
+Efficiency   New form screen: 5 days → 2 days
+Quality      A11y defects in audit: 38 → 11
+Satisfaction Consumer score: 7.9 / 10  (top ask: data table)`},
+    takeaways:["Track adoption, efficiency, quality, satisfaction.","Show before/after with real numbers.","Use survey pain points to shape the roadmap."],
+    apply:"Pick 3 metrics you could measure within 2 weeks at your next company.",
+    quiz:[
+      {q:"A high number of detached instances in Figma suggests…",o:["Great adoption","Components don't meet needs","Fast releases","Good tokens"],a:1,why:"Detaching often means a gap the system should learn from."},
+      {q:"Which metric best speaks to a CFO?",o:["Number of components","Time saved per feature, translated to cost","Figma pages","Token count"],a:1,why:"Business leaders respond to time and money."},
+      {q:"Component coverage measures…",o:["How many components exist","How much product UI uses system components","Test coverage","Docs pages"],a:1,why:"It's a measure of adoption, not output."}
+    ],
+    refs:[["Sparkbox Design Systems Survey","https://designsystemssurvey.seesparkbox.com/"],["EightShapes on Medium","https://medium.com/eightshapes-llc"],["designsystems.com","https://www.designsystems.com/"]]
+  },
+  { id:"p2", title:"The lead interview", mins:9,
+    intro:"Lead interviews test judgment more than craft. They want to hear how you decide, align people and measure results.",
+    sections:[
+      ["Common prompts","'How would you start a DS here?' 'A team wants a one-off component — what do you do?' 'How do you measure success?' 'Tell me about a conflict with engineering.' 'How do you prioritize the roadmap?'"],
+      ["A structure for answers","Context → problem → options you considered → decision and why → outcome with numbers → what you learned. Name trade-offs explicitly."],
+      ["Show the system thinking","Talk about people and process, not only components: governance, adoption, versioning, and how you grew the team."]
+    ],
+    example:{title:"Answer skeleton: 'How would you start a DS here?'",code:`1. Listen  — interview 8–10 designers/engineers, audit 3 products
+2. Evidence — interface inventory + cost of duplication
+3. Scope   — foundations + top 5 components for one pilot product
+4. Team    — hybrid model, champions per squad
+5. Ship    — tokens pipeline, v1 in 90 days, office hours
+6. Measure — coverage, time-to-screen, a11y defects, survey`},
+    takeaways:["Judgment > craft at lead level.","Structure: context, options, decision, outcome, learning.","Always cover people and process."],
+    apply:"Record yourself answering two prompts in under 3 minutes each.",
+    quiz:[
+      {q:"What do lead interviews weigh most?",o:["Pixel polish","Judgment, alignment and measurable outcomes","Tool shortcuts","Coding speed"],a:1,why:"Leads are hired to make and justify good decisions with others."},
+      {q:"Strong answers name…",o:["Only successes","Options considered and trade-offs","Only tools","Only components"],a:1,why:"Trade-offs show judgment."},
+      {q:"First step when starting a DS at a new company?",o:["Build 40 components","Listen and gather evidence","Pick a new font","Write the docs site"],a:1,why:"Evidence and relationships make everything else work."}
+    ],
+    refs:[["designsystems.com","https://www.designsystems.com/"],["Design That Scales — Dan Mall","https://rosenfeldmedia.com/books/design-that-scales/"],["Sparkbox Design Systems Survey","https://designsystemssurvey.seesparkbox.com/"]]
+  }]}
+];
+const LESSONS = COURSE.flatMap((m,mi)=>m.lessons.map(l=>({...l,mod:m,mi})));
+const LEVELS = ["Explorer","Contributor","Practitioner","Maintainer","Architect","System Lead","Principal"];
+
+/* =========================  STATE  ========================= */
+const KEY="foundry.v1";
+const store=(()=>{try{localStorage.setItem("_t","1");localStorage.removeItem("_t");return localStorage}catch(e){const m={};return{getItem:k=>m[k]??null,setItem:(k,v)=>m[k]=v,removeItem:k=>delete m[k]}}})();
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const dayKey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const seedGoals=()=>[
+  {id:1,title:"Finish the Tokens module",target:3,done:0,auto:"t"},
+  {id:2,title:"Write a component RFC",target:1,done:0},
+  {id:3,title:"Practice interview answers out loud",target:5,done:0},
+  {id:4,title:"Read Atomic Design chapters",target:5,done:0}
+];
+let S = JSON.parse(store.getItem(KEY)||"null") || {xp:0,lessons:{},chal:{},goals:seedGoals(),days:{},log:[],daily:50,nextId:5,badges:{}};
+const save=()=>store.setItem(KEY,JSON.stringify(S));
+
+const lvl=xp=>Math.floor(xp/150)+1;
+const lvlTitle=n=>LEVELS[Math.min(n-1,LEVELS.length-1)];
+function award(xp,label){
+  const before=lvl(S.xp); S.xp+=xp; const d=today(); S.days[d]=(S.days[d]||0)+xp;
+  S.log.unshift({t:Date.now(),xp,label}); S.log=S.log.slice(0,60);
+  save(); toast(`<b>+${xp} XP</b> · ${esc(label)}`);
+  const after=lvl(S.xp); if(after>before) setTimeout(()=>levelUp(after),900);
+  checkBadges();
+}
+function streak(){let n=0;const d=new Date();if(!S.days[dayKey(d)])d.setDate(d.getDate()-1);while(S.days[dayKey(d)]){n++;d.setDate(d.getDate()-1)}return n}
+const doneCount=()=>LESSONS.filter(l=>S.lessons[l.id]?.done).length;
+function accuracy(){let c=0,t=0;for(const k in S.lessons){const q=S.lessons[k].quiz;if(q){c+=q.c;t+=q.t}}return t?Math.round(c/t*100):0}
+const modDone=m=>m.lessons.every(l=>S.lessons[l.id]?.done);
+
+const BADGES=[
+  ["first","First step","Finish a lesson",()=>doneCount()>=1],
+  ["perfect","Sharp eye","Perfect quiz",()=>Object.values(S.lessons).some(x=>x.quiz&&x.quiz.c===x.quiz.t)],
+  ["s3","Steady","3-day streak",()=>streak()>=3],
+  ["tokens","Token smith","Finish Tokens",()=>modDone(COURSE[1])],
+  ["comp","Curator","Finish Components",()=>modDone(COURSE[2])],
+  ["chal","Hands-on","Complete a challenge",()=>Object.values(S.chal).some(Boolean)],
+  ["goal","Goal getter","Reach a goal",()=>S.goals.some(g=>g.done>=g.target)],
+  ["s7","Rhythm","7-day streak",()=>streak()>=7],
+  ["half","Halfway","Half the course",()=>doneCount()>=Math.ceil(LESSONS.length/2)],
+  ["lead","Leader","Finish Leading",()=>modDone(COURSE[4])],
+  ["allchal","Builder","All challenges",()=>COURSE.every(m=>S.chal[m.id])],
+  ["grad","System Lead","Finish everything",()=>doneCount()===LESSONS.length]
+];
+function checkBadges(){for(const [id,name] of BADGES.map(b=>[b[0],b[1]])){const b=BADGES.find(x=>x[0]===id);if(!S.badges[id]&&b[3]()){S.badges[id]=Date.now();save();setTimeout(()=>toast(`Badge unlocked · <b>${name}</b>`),1800)}}}
+
+/* =========================  UI HELPERS  ========================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let tt;function toast(h){const t=$("#toast");t.innerHTML=h;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2400)}
+function levelUp(n){const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="card fade" role="dialog" aria-modal="true" aria-labelledby="lu"><div class="burst"><i></i><i></i><i></i></div><p class="mono">Level up</p><h2 id="lu" style="margin:8px 0">Level ${n} · ${lvlTitle(n)}</h2><p class="muted">Your system is growing. Keep the rhythm.</p><button class="btn block" style="margin-top:24px">Continue</button></div>`;document.body.append(m);const b=m.querySelector("button");b.focus();b.onclick=()=>m.remove()}
+const nextLesson=()=>LESSONS.find(l=>!S.lessons[l.id]?.done);
+const ICONS={home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',path:'<circle cx="6" cy="6" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="18" r="2"/><path d="M8 6h4a4 4 0 010 8H10a4 4 0 000 8"/>',goals:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.8" fill="currentColor"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'};
+function tabs(cur){$("#tabs").innerHTML=[["home","Today"],["path","Course"],["goals","Goals"],["me","Progress"]].map(([k,l])=>`<a href="#/${k}" class="${cur===k?"on":""}" ${cur===k?'aria-current="page"':""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>${l}</a>`).join("")}
+const header=(n,label)=>`<div class="top"><span class="brand"><b><i></i><i></i><i></i></b>Foundry</span><span class="mono">(${n}) ${label}</span></div>`;
+
+/* =========================  SCREENS  ========================= */
+function home(){
+  const L=lvl(S.xp), into=S.xp%150, nl=nextLesson(), d=new Date();
+  const mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));
+  const week=["M","T","W","T","F","S","S"].map((w,i)=>{const x=new Date(mon);x.setDate(mon.getDate()+i);const k=dayKey(x);return `<div><span class="mono">${w}</span><div class="c ${S.days[k]?"on":""} ${k===today()?"today":""}" title="${k}"></div></div>`}).join("");
+  const tdx=S.days[today()]||0, pct=Math.round(doneCount()/LESSONS.length*100);
+  const totalQ=LESSONS.length*3;
+  const dots=LESSONS.flatMap(l=>{const s=S.lessons[l.id];return [s?.done?"on":"",...[0,1,2].map(i=>s?.quiz&&i<s.quiz.c?"part":"")]}).map(c=>`<i class="${c}"></i>`).join("");
+  return `${header("01","Today")}
+  <div class="level fade"><span class="n">${L}</span><div><p class="mono">Level</p><h1>${lvlTitle(L)}</h1></div></div>
+  <div class="row mono"><span>${into} / 150 XP</span><span>${S.xp} total</span></div>
+  <div class="bar" style="margin-top:8px"><i style="width:${into/150*100}%"></i></div>
+  <div class="stats"><div><div class="v">${streak()}</div><p class="mono l">Day streak</p></div><div><div class="v">${doneCount()}<span class="muted" style="font-size:24px">/${LESSONS.length}</span></div><p class="mono l">Lessons done</p></div><div><div class="v">${accuracy()}%</div><p class="mono l">Quiz accuracy</p></div></div>
+  <div class="hr"></div>
+  <div class="row"><h3>This week</h3><span class="mono">${tdx} / ${S.daily} XP today</span></div>
+  <div class="bar" style="margin:16px 0 24px"><i style="width:${Math.min(100,tdx/S.daily*100)}%"></i></div>
+  <div class="week">${week}</div>
+  <h2>${nl?"Up next":"Course complete"}</h2>
+  ${nl?`<a class="blob" href="#/lesson/${nl.id}" style="display:block;text-decoration:none"><div class="g"></div><div class="b"><span class="pill">Module ${String(nl.mi+1).padStart(2,"0")} · ${nl.mins} min</span><h2 style="margin:16px 0 8px;font-size:32px">${nl.title}</h2><p class="muted">${nl.intro}</p><div class="row" style="margin-top:24px"><span class="mono">${nl.mod.title}</span><span class="btn">Start</span></div></div></a>`
+      :`<div class="card"><p class="lead">You've finished every lesson. Revisit challenges and keep your goals moving.</p></div>`}
+  <h2>Curriculum <span class="muted">${pct}%</span></h2>
+  <p class="muted" style="margin-bottom:16px">Each group of four is one lesson: the black dot is the lesson, orange dots are correct answers.</p>
+  <div class="dots" aria-label="${doneCount()} of ${LESSONS.length} lessons, quiz answers shown in orange">${dots}</div>`;
+}
+
+function path(){
+  return `${header("02","Course")}
+  <h1 class="fade">Design systems,<br>from craft to <span style="color:var(--ink-3)">leadership.</span></h1>
+  <p class="lead muted" style="margin:24px 0 40px">${COURSE.length} modules · ${LESSONS.length} lessons · quizzes, examples and references.</p>
+  ${COURSE.map((m,mi)=>{const d=m.lessons.filter(l=>S.lessons[l.id]?.done).length;const nl=nextLesson();
+    return `<section class="mod"><div class="row"><span class="mono">(${String(mi+1).padStart(2,"0")})</span><span class="mono">${d}/${m.lessons.length}</span></div>
+    <h2 style="margin:16px 0 8px;font-size:32px">${m.title}</h2><p class="muted">${m.blurb}</p>
+    <div class="bar" style="margin:24px 0 8px"><i style="width:${d/m.lessons.length*100}%"></i></div>
+    ${m.lessons.map(l=>{const s=S.lessons[l.id];return `<a class="lesson" href="#/lesson/${l.id}" style="text-decoration:none"><span class="st ${s?.done?"done":nl&&nl.id===l.id?"next":""}"></span><span class="t">${l.title}</span><span class="mono">${s?.quiz?s.quiz.c+"/"+s.quiz.t:l.mins+" min"}</span></a>`}).join("")}
+    <button class="chal" data-chal="${m.id}" aria-pressed="${!!S.chal[m.id]}"><span class="chk ${S.chal[m.id]?"on":""}"></span><span><span class="mono">Unit challenge · +60 XP</span><br><span>${m.challenge}</span></span></button>
+    </section>`}).join("")}`;
+}
+
+let quizState=null;
+function lesson(id){
+  const l=LESSONS.find(x=>x.id===id); if(!l) return path();
+  const s=S.lessons[id]||{}; quizState={id,i:0,c:0,answered:false};
+  return `<div class="row" style="margin-bottom:40px"><a class="back" href="#/path" aria-label="Back to course">←</a><span class="mono">Lesson ${LESSONS.indexOf(l)+1} / ${LESSONS.length}</span></div>
+  <article class="fade">
+  <span class="pill">Module ${String(l.mi+1).padStart(2,"0")} · ${l.mod.title}</span>
+  <h1 style="margin:24px 0">${l.title}</h1>
+  <p class="lead">${l.intro}</p>
+  <p class="mono" style="margin-top:16px">${l.mins} min read ${s.done?"· Completed":""}</p>
+  <div class="hr"></div>
+  <div class="prose">${l.sections.map(([h,p])=>`<h3>${h}</h3><p>${p}</p>`).join("")}</div>
+  <h2>Example</h2><p class="muted">${l.example.title}</p><pre>${esc(l.example.code)}</pre>
+  <h2>Key takeaways</h2><ul class="take">${l.takeaways.map(t=>`<li>${t}</li>`).join("")}</ul>
+  <div class="card" style="margin-top:32px"><p class="mono">Apply it</p><p style="margin-top:8px">${l.apply}</p></div>
+  <h2>Quiz</h2><div id="quiz" class="card"></div>
+  <h2>References</h2><div class="refs">${l.refs.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener"><span>${t}</span><span class="mono">${new URL(u).hostname.replace("www.","")} ↗</span></a>`).join("")}</div>
+  <div style="margin-top:40px">${s.done?`<a class="btn block" href="${nextLesson()?"#/lesson/"+nextLesson().id:"#/me"}">${nextLesson()?"Next lesson →":"See your progress"}</a>`:`<p class="muted" style="text-align:center">Finish the quiz to complete this lesson.</p>`}</div>
+  </article>`;
+}
+function renderQuiz(){
+  const q=quizState, l=LESSONS.find(x=>x.id===q.id), box=$("#quiz"); if(!box) return;
+  if(q.i>=l.quiz.length){
+    const prev=S.lessons[l.id], first=!prev?.done;
+    const pct=q.c/l.quiz.length;
+    if(first){S.lessons[l.id]={done:true,quiz:{c:q.c,t:l.quiz.length}};save();award(30+q.c*10+(q.c===l.quiz.length?20:0),`Finished “${l.title}”`)}
+    else if(q.c>prev.quiz.c){prev.quiz.c=q.c;save()}
+    box.innerHTML=`<div style="text-align:center"><div class="burst"><i></i><i></i><i></i></div><p class="mono">Result</p><p style="font:600 64px/1 var(--display);letter-spacing:-.04em;margin:8px 0">${q.c}/${l.quiz.length}</p><p class="muted">${pct===1?"Perfect. That's lead-level clarity.":pct>=.6?"Solid. Review the explanations you missed.":"Worth a second read — try again any time."}</p><div class="row" style="margin-top:24px;justify-content:center"><button class="btn ghost" id="retry">Retry quiz</button>${nextLesson()?`<a class="btn" href="#/lesson/${nextLesson().id}">Next lesson</a>`:""}</div></div>`;
+    $("#retry").onclick=()=>{quizState={id:l.id,i:0,c:0};renderQuiz()};
+    return;
+  }
+  const it=l.quiz[q.i];
+  box.innerHTML=`<div class="row"><span class="mono">Question ${q.i+1} / ${l.quiz.length}</span><span class="mono">${q.c} correct</span></div>
+  <p style="font:600 20px/1.35 var(--display);margin:16px 0 8px">${it.q}</p>
+  ${it.o.map((o,i)=>`<button class="opt" data-o="${i}">${o}</button>`).join("")}<div id="fb"></div>`;
+  box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.o, ok=i===it.a; if(ok) q.c++;
+    box.querySelectorAll(".opt").forEach((x,j)=>{x.disabled=true;if(j===it.a)x.classList.add("right");else if(j===i)x.classList.add("wrong")});
+    $("#fb").innerHTML=`<div class="why fade"><b>${ok?"Correct.":"Not quite."}</b> ${it.why}</div><button class="btn block" style="margin-top:16px" id="nq">${q.i+1<l.quiz.length?"Next question":"See result"}</button>`;
+    $("#nq").focus(); $("#nq").onclick=()=>{q.i++;renderQuiz()};
+  });
+}
+
+function goals(){
+  const auto=g=>g.auto?Math.min(g.target,COURSE.find(m=>m.id===g.auto).lessons.filter(l=>S.lessons[l.id]?.done).length):g.done;
+  S.goals.forEach(g=>{if(g.auto)g.done=auto(g)});
+  return `${header("03","Goals")}
+  <h1 class="fade">Track what<br>you're building.</h1>
+  <h2>Daily XP goal</h2><div class="seg" role="group" aria-label="Daily XP goal">${[30,50,80,120].map(n=>`<button data-daily="${n}" class="${S.daily===n?"on":""}" aria-pressed="${S.daily===n}">${n} XP</button>`).join("")}</div>
+  <h2>Your goals</h2>
+  ${S.goals.map(g=>{const done=g.done>=g.target;return `<div class="goal"><div class="row"><h3>${esc(g.title)}</h3><span class="mono">${g.done}/${g.target}</span></div>
+    <div class="bar" style="margin:16px 0"><i style="width:${g.done/g.target*100}%"></i></div>
+    <div class="row">${g.auto?`<span class="mono">Tracks lessons automatically</span>`:`<div style="display:flex;gap:8px"><button class="step" data-g="${g.id}" data-d="-1" aria-label="Decrease ${esc(g.title)}">−</button><button class="step" data-g="${g.id}" data-d="1" aria-label="Increase ${esc(g.title)}">+</button></div>`}
+    <span style="display:flex;gap:16px;align-items:center">${done?'<span class="pill">Reached</span>':""}<button class="mono" data-del="${g.id}" style="text-decoration:underline">Remove</button></span></div></div>`}).join("")||`<p class="muted">No goals yet.</p>`}
+  <form id="addg" class="card" style="margin-top:32px"><h3>Add a goal</h3>
+    <label for="gt">What do you want to achieve?</label><input id="gt" required maxlength="80" placeholder="e.g. Audit our button variants">
+    <label for="gn">How many steps?</label><input id="gn" type="number" min="1" max="50" value="3">
+    <button class="btn block" style="margin-top:24px">Add goal · +10 XP</button></form>
+  <h2>Unit challenges</h2>
+  ${COURSE.map(m=>`<button class="chal" data-chal="${m.id}" aria-pressed="${!!S.chal[m.id]}"><span class="chk ${S.chal[m.id]?"on":""}"></span><span><span class="mono">${m.title}</span><br>${m.challenge}</span></button>`).join("")}`;
+}
+
+function me(){
+  const L=lvl(S.xp);
+  return `${header("04","Progress")}
+  <h1 class="fade">${S.xp} XP</h1><p class="lead muted" style="margin-top:8px">Level ${L} · ${lvlTitle(L)}</p>
+  <h2>Level ladder</h2>
+  ${LEVELS.map((t,i)=>`<div class="lesson"><span class="st ${L>i+1?"done":L===i+1?"next":""}"></span><span class="t">${t}</span><span class="mono">${i*150} XP</span></div>`).join("")}
+  <h2>Badges <span class="muted">${Object.keys(S.badges).length}/${BADGES.length}</span></h2>
+  <div class="badges">${BADGES.map(([id,n,d])=>`<div class="badge ${S.badges[id]?"got":""}"><div class="ic">${S.badges[id]?"✓":""}</div><p>${n}</p><small>${d}</small></div>`).join("")}</div>
+  <h2>Recent activity</h2>
+  <ul class="log">${S.log.slice(0,15).map(e=>`<li><span>${esc(e.label)}</span><span class="mono">+${e.xp}</span></li>`).join("")||`<li class="muted">Finish a lesson to start your log.</li>`}</ul>
+  <div class="row" style="margin-top:40px"><button class="btn ghost" id="exp">Export progress</button><button class="btn ghost" id="rst">Reset</button></div>`;
+}
+
+/* =========================  ROUTER + EVENTS  ========================= */
+function route(){
+  const [,r,id]=(location.hash||"#/home").split("/"); const v=$("#view");
+  const map={home,path,goals,me};
+  v.innerHTML = r==="lesson"?lesson(id):(map[r]||home)();
+  tabs(r==="lesson"?"path":(map[r]?r:"home"));
+  if(r==="lesson") renderQuiz();
+  window.scrollTo(0,0);
+}
+document.addEventListener("click",e=>{
+  const c=e.target.closest("[data-chal]");
+  if(c){const id=c.dataset.chal;S.chal[id]=!S.chal[id];save();if(S.chal[id])award(60,`Challenge: ${COURSE.find(m=>m.id===id).title}`);else{S.xp=Math.max(0,S.xp-60);save()}route();return}
+  const dl=e.target.closest("[data-daily]"); if(dl){S.daily=+dl.dataset.daily;save();route();return}
+  const st=e.target.closest("[data-g]"); if(st){const g=S.goals.find(x=>x.id==st.dataset.g);const was=g.done>=g.target;g.done=Math.max(0,Math.min(g.target,g.done+ +st.dataset.d));save();
+    if(+st.dataset.d>0&&g.done>0){if(!was&&g.done>=g.target)award(40,`Goal reached: ${g.title}`);else award(5,`Progress: ${g.title}`)} route();return}
+  const del=e.target.closest("[data-del]"); if(del){S.goals=S.goals.filter(x=>x.id!=del.dataset.del);save();route();return}
+  if(e.target.id==="rst"&&confirm("Reset all progress? This can't be undone.")){store.removeItem(KEY);location.hash="#/home";location.reload()}
+  if(e.target.id==="exp"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));a.download="foundry-progress.json";a.click()}
+});
+document.addEventListener("submit",e=>{if(e.target.id!=="addg")return;e.preventDefault();const t=$("#gt").value.trim();if(!t)return;S.goals.push({id:S.nextId++,title:t,target:Math.max(1,Math.min(50,+$("#gn").value||1)),done:0});save();award(10,"Set a new goal");route()});
+window.addEventListener("hashchange",route);
+route(); checkBadges();
+</script>
+</body>
+</html>
