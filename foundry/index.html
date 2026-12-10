@@ -576,7 +576,35 @@ const seedGoals=()=>[
   {id:4,title:"Read Atomic Design chapters",target:5,done:0}
 ];
 let S = JSON.parse(store.getItem(KEY)||"null") || {xp:0,lessons:{},chal:{},goals:seedGoals(),days:{},log:[],daily:50,nextId:5,badges:{}};
-const save=()=>store.setItem(KEY,JSON.stringify(S));
+const save=(fromRemote)=>{if(!fromRemote)S.updated=Date.now();store.setItem(KEY,JSON.stringify(S));if(!fromRemote)queuePush()};
+
+/* ---- Cloud sync (Cloudflare Worker + KV). The sync code is the only key. ---- */
+const SYNC_URL="https://foundry-sync.quickapply-activation.workers.dev/p/";
+let syncCode=store.getItem("foundry.sync")||"", syncMsg=syncCode?"Connecting…":"", pushT;
+const fmtCode=c=>c.match(/.{4}/g).join("-");
+const cleanCode=c=>c.toLowerCase().replace(/[^a-f0-9]/g,"");
+function setSyncMsg(m){syncMsg=m;const el=$("#syncst");if(el)el.textContent=m}
+function queuePush(){if(!syncCode)return;clearTimeout(pushT);setSyncMsg("Saving…");pushT=setTimeout(push,1200)}
+async function push(){try{const r=await fetch(SYNC_URL+syncCode,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(S)});if(!r.ok)throw 0;setSyncMsg("Synced "+new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}))}catch(e){setSyncMsg("Offline — will retry");pushT=setTimeout(push,15000)}}
+async function pull(){
+  if(!syncCode)return;
+  try{const r=await fetch(SYNC_URL+syncCode);if(!r.ok)throw 0;const remote=await r.json();
+    if(remote&&(remote.updated||0)>(S.updated||0)){S=remote;save(true);setSyncMsg("Synced");if(!location.hash.startsWith("#/lesson"))route()}
+    else if(!remote||(S.updated||0)>(remote.updated||0)){await push()}
+    else setSyncMsg("Synced")}
+  catch(e){setSyncMsg("Offline — changes saved on this device")}
+}
+function startSync(){const b=new Uint8Array(16);crypto.getRandomValues(b);syncCode=[...b].map(x=>x.toString(16).padStart(2,"0")).join("");store.setItem("foundry.sync",syncCode);S.updated=S.updated||Date.now();push();route()}
+async function joinSync(raw){
+  const c=cleanCode(raw); if(c.length!==32){toast("That code should be 32 letters and numbers");return}
+  try{const r=await fetch(SYNC_URL+c);const remote=await r.json();
+    if(!remote){toast("No progress found for that code");return}
+    if(S.xp>0&&!confirm("Replace the progress on this device with the synced progress?"))return;
+    syncCode=c;store.setItem("foundry.sync",c);S=remote;save(true);setSyncMsg("Synced");toast("Sync connected");route()}
+  catch(e){toast("Couldn't reach sync. Check your connection.")}
+}
+function stopSync(){if(!confirm("Turn off sync on this device? Your progress stays here and in the cloud."))return;syncCode="";store.removeItem("foundry.sync");setSyncMsg("");route()}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pull()});
 
 const lvl=xp=>Math.floor(xp/150)+1;
 const lvlTitle=n=>LEVELS[Math.min(n-1,LEVELS.length-1)];
@@ -728,6 +756,14 @@ function me(){
   <div class="badges">${BADGES.map(([id,n,d])=>`<div class="badge ${S.badges[id]?"got":""}"><div class="ic">${S.badges[id]?"✓":""}</div><p>${n}</p><small>${d}</small></div>`).join("")}</div>
   <h2>Recent activity</h2>
   <ul class="log">${S.log.slice(0,15).map(e=>`<li><span>${esc(e.label)}</span><span class="mono">+${e.xp}</span></li>`).join("")||`<li class="muted">Finish a lesson to start your log.</li>`}</ul>
+  <h2>Sync across devices</h2>
+  <div class="card">${syncCode?`<p class="mono">Your sync code</p><p style="font:500 17px/1.5 var(--mono);margin:8px 0 16px;word-break:break-all">${fmtCode(syncCode)}</p>
+    <p class="muted" style="font-size:15px">Enter this code on your other devices. Keep it private: anyone with it can see and change your progress.</p>
+    <p class="mono" id="syncst" style="margin-top:16px">${syncMsg}</p>
+    <div class="row" style="margin-top:16px"><button class="btn" id="copy">Copy code</button><button class="mono" id="sync-off" style="text-decoration:underline">Turn off</button></div>`
+  :`<p>Save your progress to the cloud and continue on any device.</p>
+    <button class="btn block" id="sync-on" style="margin-top:16px">Turn on sync</button>
+    <form id="joinf"><label for="jc">Already have a code from another device?</label><input id="jc" autocomplete="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx-…"><button class="btn ghost block" style="margin-top:16px">Connect this device</button></form>`}</div>
   <div class="row" style="margin-top:40px"><button class="btn ghost" id="exp">Export progress</button><button class="btn ghost" id="rst">Reset</button></div>`;
 }
 
@@ -747,12 +783,15 @@ document.addEventListener("click",e=>{
   const st=e.target.closest("[data-g]"); if(st){const g=S.goals.find(x=>x.id==st.dataset.g);const was=g.done>=g.target;g.done=Math.max(0,Math.min(g.target,g.done+ +st.dataset.d));save();
     if(+st.dataset.d>0&&g.done>0){if(!was&&g.done>=g.target)award(40,`Goal reached: ${g.title}`);else award(5,`Progress: ${g.title}`)} route();return}
   const del=e.target.closest("[data-del]"); if(del){S.goals=S.goals.filter(x=>x.id!=del.dataset.del);save();route();return}
-  if(e.target.id==="rst"&&confirm("Reset all progress? This can't be undone.")){store.removeItem(KEY);location.hash="#/home";location.reload()}
+  if(e.target.id==="rst"&&confirm("Reset all progress? This can't be undone.")){store.removeItem(KEY);store.removeItem("foundry.sync");location.hash="#/home";location.reload()}
+  if(e.target.id==="sync-on")startSync();
+  if(e.target.id==="sync-off")stopSync();
+  if(e.target.id==="copy"){navigator.clipboard.writeText(fmtCode(syncCode)).then(()=>toast("Code copied"),()=>toast("Copy failed — select the code instead"))}
   if(e.target.id==="exp"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));a.download="foundry-progress.json";a.click()}
 });
-document.addEventListener("submit",e=>{if(e.target.id!=="addg")return;e.preventDefault();const t=$("#gt").value.trim();if(!t)return;S.goals.push({id:S.nextId++,title:t,target:Math.max(1,Math.min(50,+$("#gn").value||1)),done:0});save();award(10,"Set a new goal");route()});
+document.addEventListener("submit",e=>{if(e.target.id==="joinf"){e.preventDefault();joinSync($("#jc").value);return}if(e.target.id!=="addg")return;e.preventDefault();const t=$("#gt").value.trim();if(!t)return;S.goals.push({id:S.nextId++,title:t,target:Math.max(1,Math.min(50,+$("#gn").value||1)),done:0});save();award(10,"Set a new goal");route()});
 window.addEventListener("hashchange",route);
-route(); checkBadges();
+route(); checkBadges(); pull();
 </script>
 </body>
 </html>
