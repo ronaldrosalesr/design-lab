@@ -211,11 +211,11 @@ Docs         usage, do/don't, a11y notes, code + Figma links`},
   { id:"f3", title:"Maturity: when and how much to invest", mins:7,
     intro:"Not every company needs a 12-person system team. A lead's job is to match investment to the organization's stage.",
     sections:[
-      ["Typical stages","1) Ad-hoc styles. 2) A shared library, maintained by volunteers. 3) A managed system with dedicated people. 4) A product with a roadmap, metrics and support. Moving up costs more but returns more."],
+      ["Typical stages","There's no single official maturity model; this is a simplified one. 1) Ad-hoc styles. 2) A shared library, maintained by volunteers. 3) A managed system with dedicated people. 4) A product with a roadmap, metrics and support. Moving up costs more but returns more."],
       ["Signals it's time","Many versions of the same component; inconsistent UI reported by users; slow design-to-dev handoff; multiple platforms or brands; accessibility defects found over and over."],
       ["Start small, ship value","Begin with the highest-frequency, highest-divergence pieces (often buttons, inputs, typography, color). Prove value in one product before pushing org-wide adoption."]
     ],
-    example:{title:"A quick maturity rubric",code:`             Ad-hoc   Library   Managed   Product
+    example:{title:"A quick maturity rubric (simplified, for self-assessment)",code:`             Ad-hoc   Library   Managed   Product
 Tokens         -        some      yes       multi-brand
 Code parity    -        partial   yes       automated
 Docs           -        Figma     site      site + guides
@@ -235,7 +235,7 @@ Metrics        -        -         adoption  adoption + impact`},
   challenge:"Write a token spec for color: 10 primitives, 12 semantic tokens (text, surface, border, action) with light and dark values, in DTCG JSON.",
   lessons:[
   { id:"t1", title:"Token tiers: primitive, semantic, component", mins:8,
-    intro:"Tokens are named design decisions stored as data. Tiers let you change meaning without changing values, and values without changing meaning.",
+    intro:"Tokens are named design decisions stored as data; Salesforce pioneered the idea in 2014. Tiers let you change meaning without changing values, and values without changing meaning.",
     sections:[
       ["Primitives (options)","The raw palette: color.blue.600, space.200, font.size.400. They answer 'what's available?' Product teams rarely use them directly."],
       ["Semantic (decisions)","Purpose-based aliases: color.text.primary, color.action.primary, color.border.danger. They answer 'what is this for?' and they're what themes swap."],
@@ -281,7 +281,7 @@ hover-blue             color.action.primary.background.hover`},
       {q:"Renaming a widely used token is…",o:["A patch change","A breaking change requiring a migration","Invisible to consumers","Only a Figma change"],a:1,why:"Consumers reference names; renames break them unless aliased and deprecated."},
       {q:"Why use numeric scales like 100–900?",o:["They look technical","They leave room to insert new steps","They're required by CSS","They sort alphabetically"],a:1,why:"Gaps let you add space.250 later without renaming."}
     ],
-    refs:[["EightShapes — Naming Tokens (Nathan Curtis)","https://medium.com/eightshapes-llc"],["Carbon — Color tokens","https://carbondesignsystem.com/elements/color/tokens/"],["Shopify Polaris","https://polaris.shopify.com/"]]
+    refs:[["Naming Tokens in Design Systems — Nathan Curtis","https://medium.com/eightshapes-llc/naming-tokens-in-design-systems-9e86c7444676"],["Carbon — Color tokens","https://carbondesignsystem.com/elements/color/tokens/"],["Shopify Polaris","https://polaris.shopify.com/"]]
   },
   { id:"t3", title:"Theming and the token pipeline", mins:9,
     intro:"Tokens only matter if they flow reliably from design to every platform. That flow is the pipeline.",
@@ -318,7 +318,7 @@ hover-blue             color.action.primary.background.hover`},
     sections:[
       ["Interface inventory","Screenshot every instance of UI across products and group them. Seeing 14 button styles side by side builds the case and shows real needs."],
       ["Frequency × divergence","Score candidates by how often they appear and how inconsistent they are today. High on both = build now. Low frequency = leave it in the product ('snowflake')."],
-      ["Rule of three, and build vs. adopt","Promote a pattern once three teams need it. For complex behavior (combobox, date picker, menus) consider headless libraries like React Aria or Radix, and style them with your tokens."]
+      ["Rule of three, and build vs. adopt","A common heuristic: promote a pattern once about three teams need it. For complex behavior (combobox, date picker, menus) consider headless libraries like React Aria or Radix, and style them with your tokens."]
     ],
     example:{title:"A simple scoring table",code:`Candidate      Freq(1-5)  Divergence(1-5)  Teams  A11y risk  Score
 Button             5            4            7       med      High
@@ -361,7 +361,7 @@ Promo carousel     1            2            1       low      Keep local`},
     intro:"The system is the highest-leverage place to fix accessibility: solve it once in a component and every product inherits it.",
     sections:[
       ["Build it in","Semantic HTML, visible focus, keyboard support and correct ARIA live in the component, not in each product. Follow the WAI-ARIA Authoring Practices for widgets."],
-      ["Accessible tokens","Pair text and surface tokens that already meet WCAG AA (4.5:1 for body text). Minimum target size in WCAG 2.2 is 24×24 CSS px."],
+      ["Accessible tokens","Pair text and surface tokens that already meet WCAG AA (4.5:1 for body text). WCAG 2.2 adds a minimum target size of 24×24 CSS px (criterion 2.5.8, level AA), with exceptions such as enough spacing around smaller targets."],
       ["Document responsibilities","Each component page should say what the system handles and what the product team still owns (e.g. writing a meaningful label)."]
     ],
     example:{title:"A11y section of a component doc",code:`Dialog — Accessibility
@@ -372,7 +372,7 @@ Contrast:       uses color.text.primary on color.surface.raised (AA)`},
     takeaways:["Fix a11y once, in the component.","Ship contrast-safe token pairs.","Document who owns what."],
     apply:"Audit one component against the APG pattern and list 3 gaps.",
     quiz:[
-      {q:"Minimum target size in WCAG 2.2 (AA)?",o:["16×16 px","24×24 px","44×44 px","48×48 px"],a:1,why:"Success criterion 2.5.8 sets 24×24 CSS px (44 is the AAA guideline)."},
+      {q:"Minimum target size in WCAG 2.2 (AA)?",o:["16×16 px","24×24 px","44×44 px","48×48 px"],a:1,why:"Success criterion 2.5.8 (AA) sets 24×24 CSS px, with exceptions such as spacing. 44×44 is the stricter AAA criterion, 2.5.5."},
       {q:"Body text contrast for WCAG AA?",o:["3:1","4.5:1","7:1","2:1"],a:1,why:"4.5:1 for normal text; 3:1 for large text."},
       {q:"Who should write the dialog's title text?",o:["The system","The product team","Nobody","The browser"],a:1,why:"The system provides the structure; content is the product's responsibility."}
     ],
@@ -459,7 +459,7 @@ Contrast:       uses color.text.primary on color.surface.raised (AA)`},
   { id:"l1", title:"Team models", mins:7,
     intro:"How the system team is organized decides how fast it moves and how much the org trusts it.",
     sections:[
-      ["Three common models","Centralized: a dedicated team builds and owns everything (consistent, can bottleneck). Federated: product teams contribute and a council decides (close to needs, slower decisions). Hybrid: a core team owns foundations and quality; product teams contribute components."],
+      ["Common models","Nathan Curtis describes three: solitary (one product team's system that others are expected to adopt), centralized (a dedicated team builds and owns everything: consistent, but can bottleneck) and federated (designers and engineers from product teams make system decisions together: close to needs, slower to decide). Many mature organizations blend the last two into a hybrid: a small core team owns foundations, quality and tooling while product teams contribute."],
       ["Who you need","At minimum: design lead, 2+ front-end engineers, access to accessibility expertise. As you grow: a PM or program manager, content designer, mobile engineers, and a developer-relations style advocate."],
       ["Your role as lead","Set vision and principles, own the roadmap, protect quality, build relationships with product leads, and grow the team."]
     ],
@@ -467,14 +467,14 @@ Contrast:       uses color.text.primary on color.surface.raised (AA)`},
 Product contributors  build domain components, propose via RFC
 DS council (monthly)  leads from 4 product areas; approves big changes
 Champions             one designer + one engineer per product team`},
-    takeaways:["Centralized, federated, hybrid: each has trade-offs.","Hybrid is the common mature choice.","The lead owns vision, roadmap and relationships."],
+    takeaways:["Solitary, centralized, federated (and hybrid blends) each have trade-offs.","A hybrid core-plus-contributors model is a common choice at scale.","The lead owns vision, roadmap and relationships."],
     apply:"Choose a model for a 200-person product org and justify it in 5 bullets.",
     quiz:[
       {q:"Main risk of a purely centralized team?",o:["No quality bar","Becoming a bottleneck","No ownership","Too many contributors"],a:1,why:"Every request waits on one team."},
       {q:"In a hybrid model the core team usually owns…",o:["All product features","Foundations, quality and tooling","Marketing","Nothing"],a:1,why:"Product teams contribute; the core sets the bar and owns the base."},
       {q:"What are 'champions'?",o:["Award winners","People inside product teams who advocate for and feed back to the system","External consultants","QA testers"],a:1,why:"They extend the team's reach and surface needs early."}
     ],
-    refs:[["EightShapes — Team models (Nathan Curtis)","https://medium.com/eightshapes-llc"],["Design Systems Handbook","https://www.designbetter.co/design-systems-handbook"],["Atomic Design, ch. 5 — Maintaining","https://atomicdesign.bradfrost.com/chapter-5/"]]
+    refs:[["Team Models for Scaling a Design System — Nathan Curtis","https://medium.com/eightshapes-llc/team-models-for-scaling-a-design-system-2cf9d03be6a0"],["Design Systems Handbook","https://www.designbetter.co/design-systems-handbook"],["Atomic Design, ch. 5 — Maintaining","https://atomicdesign.bradfrost.com/chapter-5/"]]
   },
   { id:"l2", title:"Governance and contribution", mins:8,
     intro:"Governance answers: how does something get into, change in, or leave the system? Make it lightweight and visible.",
@@ -501,7 +501,7 @@ Champions             one designer + one engineer per product team`},
     intro:"A design system roadmap balances building new things, improving adoption, and paying down debt — while staying tied to company goals.",
     sections:[
       ["Now / Next / Later","Dates invite broken promises. Now (committed), Next (planned), Later (exploring) communicates confidence honestly."],
-      ["Balance the portfolio","A healthy quarter mixes: foundations/tokens, new components, adoption support (migrations, office hours), quality/debt, and tooling. Something like 40/20/20/20 is a starting point, not a rule."],
+      ["Balance the portfolio","A healthy quarter mixes five kinds of work: foundations/tokens, new components, adoption support (migrations, office hours), quality/debt, and tooling. There is no standard split; decide the balance each quarter from what consumers need most and say it out loud in the roadmap."],
       ["Prioritize with evidence","Score requests by reach (teams affected), impact, confidence and effort (RICE). Tie themes to company OKRs, e.g. 'ship checkout redesign faster'."]
     ],
     example:{title:"Now / Next / Later",code:`NOW    Dark mode tokens · Combobox (React Aria) · Migrate Checkout to v4
@@ -537,7 +537,7 @@ Fri   Release + changelog · Demo to champions`},
       {q:"Why write API and a11y guidelines?",o:["To slow down engineers","So engineers can decide without waiting for you","For legal","For HR"],a:1,why:"Shared standards distribute decision-making."},
       {q:"A first 30 days as a new lead should prioritize…",o:["Rebuilding everything","Listening, mapping the landscape and a visible quick win","Hiring 10 people","Picking a new framework"],a:1,why:"Trust and context come before big changes."}
     ],
-    refs:[["The Manager's Path — Camille Fournier (O'Reilly)","https://www.oreilly.com/library/view/the-managers-path/9781491973882/"],["Atlassian Team Playbook","https://www.atlassian.com/team-playbook"],["Design Systems Handbook","https://www.designbetter.co/design-systems-handbook"]]
+    refs:[["Resilient Management — Lara Hogan","https://resilient-management.com/"],["Atlassian Team Playbook","https://www.atlassian.com/team-playbook"],["Design Systems Handbook","https://www.designbetter.co/design-systems-handbook"]]
   }]},
 
 { id:"p", title:"Making the case", blurb:"Measure impact and tell the story — for leadership and for your interview.",
@@ -546,7 +546,7 @@ Fri   Release + changelog · Demo to champions`},
   { id:"p1", title:"Measuring impact", mins:8,
     intro:"Leadership funds what it can see. Measure adoption, efficiency and quality — and tie them to business outcomes.",
     sections:[
-      ["Adoption","Component coverage (share of UI using system components), library usage and detached instances in Figma, package versions in use across repos."],
+      ["Adoption","Component coverage (share of UI using system components), library usage and detached instances in Figma (Library Analytics, on Organization and Enterprise plans), package versions in use across repos."],
       ["Efficiency and quality","Time to build common screens, design-to-dev handoff time, number of a11y defects, UI bugs per release."],
       ["Satisfaction","A quarterly survey of consumers (designers and engineers). Ask what slows them down; it feeds your roadmap."]
     ],
