@@ -151,6 +151,45 @@ nav.tabs svg{width:24px;height:24px}
   .badges{grid-template-columns:repeat(4,1fr)}
   .toast{left:calc(50% + 120px)}
 }
+
+/* Today (design B) */
+.stack8>*+*{margin-top:8px}.stack16>*+*{margin-top:16px}.stack24>*+*{margin-top:24px}
+.small{font-size:14px}
+.today h1{font-size:40px;line-height:48px;letter-spacing:-.04em}
+.tmain{display:flex;flex-direction:column;gap:32px}
+.tmain h3,.rail h3{margin:0;font-size:24px;line-height:32px}
+.hero{display:grid;padding:0;overflow:hidden;text-decoration:none;color:inherit}
+.hero .g{height:200px}.hero .g .n{font-size:96px;line-height:96px;left:40px;bottom:32px}
+.hb{padding:32px;display:flex;flex-direction:column;gap:16px}
+.hb h2{margin:0;font-size:32px;line-height:40px}
+.big{font-size:18px;line-height:32px}
+.hl{list-style:none;display:flex;flex-direction:column;gap:8px}
+.hl li{display:flex;gap:16px;align-items:center}.hl i{width:8px;height:8px;border-radius:8px;flex:none}
+.after{display:grid;gap:24px}
+.mini{padding:0;overflow:hidden;text-decoration:none;color:inherit}
+.mt{font:600 20px/32px var(--display);letter-spacing:-.01em}
+.two{display:grid;gap:24px}
+.week2{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:16px;align-items:end;height:136px}
+.wb{display:flex;flex-direction:column;align-items:center;gap:8px;justify-content:flex-end;height:100%}.wb i{width:100%;border-radius:8px;display:block}
+.rec{list-style:none;display:flex;flex-direction:column;gap:8px}
+.rail{display:flex;flex-direction:column;gap:40px;margin-top:40px}
+.lvl{display:flex;align-items:center;gap:24px}
+.ln{font:600 128px/104px var(--display);letter-spacing:-.06em;color:var(--accent)}
+.lvl h2{font-size:32px;line-height:40px}
+.rstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:24px 0}
+.rv{font:600 32px/40px var(--display)}
+.dnum{font:600 64px/64px var(--display);letter-spacing:-.05em;color:var(--accent)}
+.cal{display:grid;grid-template-columns:repeat(7,32px);justify-content:space-between;row-gap:8px}
+.cal i{display:block;width:32px;height:32px}.cal .dd{border-radius:16px;background:var(--dot)}.cal .dd.on{background:var(--ink)}.cal .dd.now{box-shadow:inset 0 0 0 3px var(--accent)}.cal .dd.on.now{background:var(--accent);box-shadow:none}
+.tmain .row,.rail .row{align-items:center}
+@media (min-width:720px){.after{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.hero .g{height:100%;min-height:336px}.hero .g .n{font-size:128px;line-height:128px}.hb{padding:40px}.hb h2{font-size:40px;line-height:48px}.today h1{font-size:56px;line-height:64px}}
+@media (min-width:1024px){
+  .app.home{max-width:none;padding:0}
+  .today{display:grid;grid-template-columns:minmax(0,1fr) 432px;min-height:100vh}
+  .tmain{padding:64px}
+  .rail{margin:0;background:var(--surface);border-left:1px solid var(--line);padding:64px 40px}
+}
+@media (max-width:1023px){.app.home{padding-bottom:128px}}
 </style>
 </head>
 <body>
@@ -675,30 +714,50 @@ const header=(n,label)=>`<div class="top"><span class="brand"><b><i></i><i></i><
 
 /* =========================  SCREENS  ========================= */
 function home(){
-  const L=lvl(S.xp), into=S.xp%150, nl=nextLesson(), d=new Date();
+  const L=lvl(S.xp), into=S.xp%150, rem=150-into, nl=nextLesson(), d=new Date(), tk=today();
+  const tdx=S.days[tk]||0;
+  // week bars (Mon–Sun)
   const mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));
-  const week=["M","T","W","T","F","S","S"].map((w,i)=>{const x=new Date(mon);x.setDate(mon.getDate()+i);const k=dayKey(x);return `<div><span class="mono">${w}</span><div class="c ${S.days[k]?"on":""} ${k===today()?"today":""}" title="${k}"></div></div>`}).join("");
-  const tdx=S.days[today()]||0, pct=Math.round(doneCount()/LESSONS.length*100);
-  const totalQ=LESSONS.length*3;
-  const dots=LESSONS.flatMap(l=>{const s=S.lessons[l.id];return [s?.done?"on":"",...[0,1,2].map(i=>s?.quiz&&i<s.quiz.c?"part":"")]}).map(c=>`<i class="${c}"></i>`).join("");
-  return `${header("01","Today")}
-  <div class="level fade"><span class="n">${L}</span><div><p class="mono">Level</p><h1>${lvlTitle(L)}</h1></div></div>
-  <div class="row mono"><span>${into} / 150 XP</span><span>${S.xp} total</span></div>
-  <div class="bar" style="margin-top:8px"><i style="width:${into/150*100}%"></i></div>
-  <div class="stats"><div><div class="v">${streak()}</div><p class="mono l">Day streak</p></div><div><div class="v">${doneCount()}<span class="muted" style="font-size:24px">/${LESSONS.length}</span></div><p class="mono l">Lessons done</p></div><div><div class="v">${accuracy()}%</div><p class="mono l">Quiz accuracy</p></div></div>
-  <div class="hr"></div>
-  <div class="home-grid"><div>
-  <h2>${nl?"Up next":"Course complete"}</h2>
-  ${nl?`<a class="blob" href="#/lesson/${nl.id}" style="display:block;text-decoration:none;${pal(nl.mod.id)}"><div class="g"></div><div class="b"><span class="pill">Module ${String(nl.mi+1).padStart(2,"0")} · ${nl.mins} min</span><h2 style="margin:16px 0 8px;font-size:32px">${nl.title}</h2><p class="muted">${nl.intro}</p><div class="row" style="margin-top:24px"><span class="mono">${nl.mod.title}</span><span class="btn">Start</span></div></div></a>`
-      :`<div class="card"><p class="lead">You've finished every lesson. Revisit challenges and keep your goals moving.</p></div>`}
-  </div><div>
-  <h2>This week</h2><div class="row" style="margin-top:-8px"><span class="mono">Daily goal</span><span class="mono">${tdx} / ${S.daily} XP today</span></div><span class="mono">${tdx} / ${S.daily} XP today</span></div>
-  <div class="bar" style="margin:16px 0 24px"><i style="width:${Math.min(100,tdx/S.daily*100)}%"></i></div>
-  <div class="week">${week}</div>
-  <h2>Curriculum <span class="muted">${pct}%</span></h2>
-  <p class="muted" style="margin-bottom:16px">Each group of four is one lesson: the black dot is the lesson, orange dots are correct answers.</p>
-  <div class="dots" aria-label="${doneCount()} of ${LESSONS.length} lessons, quiz answers shown in orange">${dots}</div>
-  </div></div>`;
+  const wk=[...Array(7)].map((_,i)=>{const x=new Date(mon);x.setDate(mon.getDate()+i);const k=dayKey(x);return {k,xp:S.days[k]||0,future:x>d&&k!==tk,today:k===tk}});
+  const wmax=Math.max(50,...wk.map(w=>w.xp)), wsum=wk.reduce((t,w)=>t+w.xp,0);
+  const bars=wk.map(w=>{const h=w.xp?Math.max(8,Math.round(w.xp/wmax*96/8)*8):8;return `<div class="wb"><i style="height:${h}px;background:${w.today&&w.xp?"var(--accent)":w.xp?"var(--ink)":"var(--dot)"}"></i><span class="mono">${"MTWTFSS"[wk.indexOf(w)]}</span></div>`}).join("");
+  // month calendar (Monday first)
+  const first=new Date(d.getFullYear(),d.getMonth(),1), dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(), off=(first.getDay()+6)%7;
+  const cal=[...Array(off)].map(()=>"<i></i>").join("")+[...Array(dim)].map((_,i)=>{const k=dayKey(new Date(d.getFullYear(),d.getMonth(),i+1));const on=S.days[k];return `<i class="dd${on?" on":""}${k===tk?" now":""}" title="${k}"></i>`}).join("");
+  const month=d.toLocaleString("en",{month:"long"});
+  // after that: next three lessons
+  const after=LESSONS.filter(l=>!S.lessons[l.id]?.done&&(!nl||l.id!==nl.id)).slice(0,3);
+  const goals=S.goals.slice(0,3).map(g=>{const done=g.auto?COURSE.find(m=>m.id===g.auto).lessons.filter(l=>S.lessons[l.id]?.done).length:g.done;const c=g.auto?PAL[g.auto][0]:"var(--accent)";return `<div class="stack8"><div class="row"><span>${esc(g.title)}</span><span class="mono">${Math.min(done,g.target)}/${g.target}</span></div><div class="bar"><i style="width:${Math.min(100,done/g.target*100)}%;background:${c}"></i></div></div>`}).join("")||`<p class="muted">No goals yet.</p>`;
+  const recent=S.log.slice(0,3).map(e=>`<li class="row"><span>${esc(e.label)}</span><span class="mono">+${e.xp}</span></li>`).join("")||`<li class="muted">Finish a lesson to start your log.</li>`;
+  const n2=i=>String(i+1).padStart(2,"0");
+  const hero=nl?`<a class="card hero" href="#/lesson/${nl.id}">
+      <div class="blob" style="${pal(nl.mod.id)}"><div class="g"><span class="mono" style="position:absolute;left:40px;top:32px;z-index:1;color:var(--ink)">${nl.mod.title}</span><span class="n">${n2(nl.mi)}</span></div></div>
+      <div class="hb"><span class="mono">Up next · Lesson ${LESSONS.indexOf(nl)+1} of ${LESSONS.length} · ${nl.mins} min</span>
+        <h2>${nl.title}</h2><p class="muted big">${nl.intro}</p>
+        <ul class="hl">${nl.sections.map(x=>`<li><i style="background:${PAL[nl.mod.id][0]}"></i>${x[0]}</li>`).join("")}</ul>
+        <div class="row" style="justify-content:flex-start;margin-top:auto"><span class="btn">Start lesson</span><span class="mono">+30 XP · ${nl.quiz.length}-question quiz</span></div></div></a>`
+    :`<div class="card"><p class="lead">You've finished every lesson. Revisit challenges and keep your goals moving.</p></div>`;
+  return `<div class="today">
+  <div class="tmain">
+    <header class="stack16"><p class="mono">(01) Today</p><h1>From craft to leadership.</h1></header>
+    ${hero}
+    ${after.length?`<section class="stack24"><div class="row"><h3>After that</h3><a href="#/path" class="mono" style="color:var(--ink)">Full course →</a></div>
+      <div class="after">${after.map(l=>`<a class="card mini" href="#/lesson/${l.id}"><div class="blob" style="${pal(l.mod.id)}"><div class="g" style="height:96px"></div></div><div class="stack8" style="padding:24px"><span class="mono">${n2(l.mi)} · ${l.mins} min</span><p class="mt">${l.title}</p></div></a>`).join("")}</div></section>`:""}
+    <section class="two">
+      <div class="card stack16"><div class="row"><h3>This week</h3><span class="mono">${wsum} XP</span></div><div class="week2">${bars}</div></div>
+      <div class="card stack16"><h3>Recent activity</h3><ul class="rec">${recent}</ul></div>
+    </section>
+  </div>
+  <aside class="rail">
+    <div class="stack16">
+      <div class="lvl"><span class="ln">${L}</span><div><p class="mono">Level ${L} · ${S.xp} XP</p><h2 style="margin:0">${lvlTitle(L)}</h2><p class="small muted">${rem} XP to ${lvlTitle(L+1)}</p></div></div>
+      <div class="stack8"><div class="row"><span class="mono">${into} / 150 XP</span><span class="mono">${S.xp} total</span></div><div class="bar"><i style="width:${into/150*100}%"></i></div><p class="small muted">${rem} XP to ${lvlTitle(L+1)} — about ${Math.ceil(rem/60)} lesson${Math.ceil(rem/60)>1?"s":""}.</p></div>
+    </div>
+    <section class="rstats"><div><p class="rv">${streak()}</p><p class="mono">Streak</p></div><div><p class="rv">${doneCount()}/${LESSONS.length}</p><p class="mono">Lessons</p></div><div><p class="rv">${accuracy()}%</p><p class="mono">Accuracy</p></div></section>
+    <section class="stack16"><div class="row" style="align-items:flex-end"><div><p class="dnum">${d.getDate()}</p><p class="mt">${month}</p></div><span class="mono">${tdx}/${S.daily} XP today</span></div><div class="cal">${cal}</div></section>
+    <section class="stack24"><div class="row"><h3>Goals</h3><a href="#/goals" class="mono" style="color:var(--ink)">+ Add</a></div>${goals}</section>
+  </aside>
+  </div>`;
 }
 
 function path(){
@@ -802,6 +861,7 @@ function me(){
 function route(){
   const [,r,id]=(location.hash||"#/home").split("/"); const v=$("#view");
   const map={home,path,goals,me};
+  v.className="app"+((!r||r==="home"||!map[r])&&r!=="lesson"?" home":"");
   v.innerHTML = r==="lesson"?lesson(id):(map[r]||home)();
   tabs(r==="lesson"?"path":(map[r]?r:"home"));
   if(r==="lesson") renderQuiz();
