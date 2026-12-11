@@ -58,7 +58,15 @@ h3{font-size:18px;font-weight:600}
 .week .c.on{background:var(--ink)}.week .c.today{box-shadow:inset 0 0 0 3px var(--accent)}.week .c.on.today{background:var(--accent);box-shadow:none}
 /* continue card */
 .blob{position:relative;overflow:hidden;border-radius:var(--r);background:var(--surface);border:1px solid var(--line)}
-.blob .g{height:144px;background:radial-gradient(60% 90% at 20% 20%,#F2612E 0%,rgba(242,97,46,.55) 35%,transparent 70%),radial-gradient(50% 70% at 70% 60%,#F7A98B 0%,transparent 70%),#FAF7F5;filter:blur(8px);transform:scale(1.1)}
+.blob .g{position:relative;height:144px;overflow:hidden;background:var(--c3,#FAF7F5)}
+.blob .g::before,.blob .g::after{content:"";position:absolute;width:75%;height:180%;border-radius:50%;filter:blur(32px);opacity:.9}
+.blob .g::before{left:-10%;top:-60%;background:radial-gradient(circle,var(--c1) 0%,transparent 65%);animation:drift1 14s ease-in-out infinite alternate}
+.blob .g::after{right:-15%;top:-30%;background:radial-gradient(circle,var(--c2) 0%,transparent 65%);animation:drift2 18s ease-in-out infinite alternate}
+.blob .g .n{position:absolute;left:24px;bottom:16px;font:600 56px/1 var(--display);letter-spacing:-.05em;color:rgba(17,17,17,.85);z-index:1}
+@keyframes drift1{to{transform:translate(30%,20%) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-35%,10%) scale(.9)}}
+.mgrid{display:grid;gap:24px}
+.mcard .chal{background:var(--bg)}
 .blob .b{padding:24px}
 /* dots grid */
 .dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(16px,1fr));gap:8px}
@@ -113,8 +121,8 @@ nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:4px;padding
 nav.tabs a.on{color:var(--ink)}
 nav.tabs svg{width:24px;height:24px}
 /* toast */
-.toast{position:fixed;left:50%;top:24px;transform:translate(-50%,-160%);background:var(--ink);color:#fff;padding:12px 24px;border-radius:999px;font-weight:600;transition:transform .4s cubic-bezier(.2,.9,.3,1.2);z-index:20;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
-.toast.show{transform:translate(-50%,0)}
+.toast{position:fixed;left:50%;top:24px;transform:translate(-50%,-24px);opacity:0;visibility:hidden;pointer-events:none;background:var(--ink);color:#fff;padding:12px 24px;border-radius:999px;font-weight:600;transition:transform .4s cubic-bezier(.2,.9,.3,1.2),opacity .3s,visibility .3s;z-index:20;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
 .toast b{color:var(--accent)}
 .modal{position:fixed;inset:0;background:rgba(17,17,17,.4);display:grid;place-items:center;padding:24px;z-index:30}
 .modal .card{max-width:400px;text-align:center;padding:40px 24px}
@@ -126,6 +134,23 @@ nav.tabs svg{width:24px;height:24px}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (min-width:720px){.app{padding:48px 40px 160px}h1{font-size:56px}.level .n{font-size:144px}}
+@media (min-width:1024px){
+  body{padding-left:240px}
+  .app{max-width:1040px;padding:64px 64px 96px}
+  nav.tabs{top:0;right:auto;width:240px;border-top:0;border-right:1px solid var(--line);background:var(--surface);padding:32px 16px}
+  nav.tabs::before{content:"Foundry";display:block;font:600 20px var(--display);letter-spacing:-.02em;padding:0 16px 32px}
+  nav.tabs div{display:flex;flex-direction:column;gap:4px;max-width:none}
+  nav.tabs a{flex-direction:row;gap:16px;padding:12px 16px;border-radius:12px;font-size:15px;font-weight:500}
+  nav.tabs a:hover{background:var(--bg)}
+  nav.tabs a.on{background:var(--bg);color:var(--ink)}
+  .top .brand{visibility:hidden}
+  .mgrid{grid-template-columns:1fr 1fr;gap:32px}
+  .home-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:64px;align-items:start}
+  .home-grid h2:first-child{margin-top:0}
+  article,.narrow{max-width:720px}
+  .badges{grid-template-columns:repeat(4,1fr)}
+  .toast{left:calc(50% + 120px)}
+}
 </style>
 </head>
 <body>
@@ -561,6 +586,8 @@ Satisfaction Consumer score: 7.9 / 10  (top ask: data table)`},
     refs:[["designsystems.com","https://www.designsystems.com/"],["Design That Scales — Dan Mall","https://rosenfeldmedia.com/books/design-that-scales/"],["Sparkbox Design Systems Survey","https://designsystemssurvey.seesparkbox.com/"]]
   }]}
 ];
+const PAL={f:["#F2612E","#F7A98B","#FBF4F0"],t:["#3B6CF6","#9DB6FF","#F1F4FD"],c:["#1F9D6B","#8FD9B6","#EEF8F3"],i:["#8B5CF6","#C9B4FF","#F5F1FE"],l:["#E39B00","#FFD27A","#FCF7EC"],p:["#E5487A","#F7A6C0","#FCF0F4"]};
+const pal=id=>{const [a,b,c]=PAL[id];return `--c1:${a};--c2:${b};--c3:${c}`};
 const LESSONS = COURSE.flatMap((m,mi)=>m.lessons.map(l=>({...l,mod:m,mi})));
 const LEVELS = ["Explorer","Contributor","Practitioner","Maintainer","Architect","System Lead","Principal"];
 
@@ -660,28 +687,31 @@ function home(){
   <div class="bar" style="margin-top:8px"><i style="width:${into/150*100}%"></i></div>
   <div class="stats"><div><div class="v">${streak()}</div><p class="mono l">Day streak</p></div><div><div class="v">${doneCount()}<span class="muted" style="font-size:24px">/${LESSONS.length}</span></div><p class="mono l">Lessons done</p></div><div><div class="v">${accuracy()}%</div><p class="mono l">Quiz accuracy</p></div></div>
   <div class="hr"></div>
-  <div class="row"><h3>This week</h3><span class="mono">${tdx} / ${S.daily} XP today</span></div>
+  <div class="home-grid"><div>
+  <h2>${nl?"Up next":"Course complete"}</h2>
+  ${nl?`<a class="blob" href="#/lesson/${nl.id}" style="display:block;text-decoration:none;${pal(nl.mod.id)}"><div class="g"></div><div class="b"><span class="pill">Module ${String(nl.mi+1).padStart(2,"0")} · ${nl.mins} min</span><h2 style="margin:16px 0 8px;font-size:32px">${nl.title}</h2><p class="muted">${nl.intro}</p><div class="row" style="margin-top:24px"><span class="mono">${nl.mod.title}</span><span class="btn">Start</span></div></div></a>`
+      :`<div class="card"><p class="lead">You've finished every lesson. Revisit challenges and keep your goals moving.</p></div>`}
+  </div><div>
+  <h2>This week</h2><div class="row" style="margin-top:-8px"><span class="mono">Daily goal</span><span class="mono">${tdx} / ${S.daily} XP today</span></div><span class="mono">${tdx} / ${S.daily} XP today</span></div>
   <div class="bar" style="margin:16px 0 24px"><i style="width:${Math.min(100,tdx/S.daily*100)}%"></i></div>
   <div class="week">${week}</div>
-  <h2>${nl?"Up next":"Course complete"}</h2>
-  ${nl?`<a class="blob" href="#/lesson/${nl.id}" style="display:block;text-decoration:none"><div class="g"></div><div class="b"><span class="pill">Module ${String(nl.mi+1).padStart(2,"0")} · ${nl.mins} min</span><h2 style="margin:16px 0 8px;font-size:32px">${nl.title}</h2><p class="muted">${nl.intro}</p><div class="row" style="margin-top:24px"><span class="mono">${nl.mod.title}</span><span class="btn">Start</span></div></div></a>`
-      :`<div class="card"><p class="lead">You've finished every lesson. Revisit challenges and keep your goals moving.</p></div>`}
   <h2>Curriculum <span class="muted">${pct}%</span></h2>
   <p class="muted" style="margin-bottom:16px">Each group of four is one lesson: the black dot is the lesson, orange dots are correct answers.</p>
-  <div class="dots" aria-label="${doneCount()} of ${LESSONS.length} lessons, quiz answers shown in orange">${dots}</div>`;
+  <div class="dots" aria-label="${doneCount()} of ${LESSONS.length} lessons, quiz answers shown in orange">${dots}</div>
+  </div></div>`;
 }
 
 function path(){
   return `${header("02","Course")}
   <h1 class="fade">Design systems,<br>from craft to <span style="color:var(--ink-3)">leadership.</span></h1>
   <p class="lead muted" style="margin:24px 0 40px">${COURSE.length} modules · ${LESSONS.length} lessons · quizzes, examples and references.</p>
-  ${COURSE.map((m,mi)=>{const d=m.lessons.filter(l=>S.lessons[l.id]?.done).length;const nl=nextLesson();
-    return `<section class="mod"><div class="row"><span class="mono">(${String(mi+1).padStart(2,"0")})</span><span class="mono">${d}/${m.lessons.length}</span></div>
+  <div class="mgrid">${COURSE.map((m,mi)=>{const d=m.lessons.filter(l=>S.lessons[l.id]?.done).length;const nl=nextLesson();
+    return `<section class="blob mcard" style="${pal(m.id)}"><div class="g"><span class="n">${String(mi+1).padStart(2,"0")}</span></div><div class="b"><div class="row"><span class="mono">Module ${String(mi+1).padStart(2,"0")}</span><span class="mono">${d}/${m.lessons.length} done</span></div>
     <h2 style="margin:16px 0 8px;font-size:32px">${m.title}</h2><p class="muted">${m.blurb}</p>
-    <div class="bar" style="margin:24px 0 8px"><i style="width:${d/m.lessons.length*100}%"></i></div>
+    <div class="bar" style="margin:24px 0 8px"><i style="width:${d/m.lessons.length*100}%;background:var(--c1)"></i></div>
     ${m.lessons.map(l=>{const s=S.lessons[l.id];return `<a class="lesson" href="#/lesson/${l.id}" style="text-decoration:none"><span class="st ${s?.done?"done":nl&&nl.id===l.id?"next":""}"></span><span class="t">${l.title}</span><span class="mono">${s?.quiz?s.quiz.c+"/"+s.quiz.t:l.mins+" min"}</span></a>`}).join("")}
     <button class="chal" data-chal="${m.id}" aria-pressed="${!!S.chal[m.id]}"><span class="chk ${S.chal[m.id]?"on":""}"></span><span><span class="mono">Unit challenge · +60 XP</span><br><span>${m.challenge}</span></span></button>
-    </section>`}).join("")}`;
+    </div></section>`}).join("")}</div>`;
 }
 
 let quizState=null;
@@ -690,6 +720,7 @@ function lesson(id){
   const s=S.lessons[id]||{}; quizState={id,i:0,c:0,answered:false};
   return `<div class="row" style="margin-bottom:40px"><a class="back" href="#/path" aria-label="Back to course">←</a><span class="mono">Lesson ${LESSONS.indexOf(l)+1} / ${LESSONS.length}</span></div>
   <article class="fade">
+  <div class="blob" style="${pal(l.mod.id)};margin-bottom:24px"><div class="g" style="height:120px"><span class="n">${String(l.mi+1).padStart(2,"0")}</span></div></div>
   <span class="pill">Module ${String(l.mi+1).padStart(2,"0")} · ${l.mod.title}</span>
   <h1 style="margin:24px 0">${l.title}</h1>
   <p class="lead">${l.intro}</p>
